@@ -2,111 +2,173 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=1920, initial-scale=1, maximum-scale=1, user-scalable=no">
   <title>TV IPTV — Samsung Tizen</title>
-  <link rel="stylesheet" href="css/main.css">
-  <link rel="stylesheet" href="css/layout.css">
-  <link rel="stylesheet" href="css/player.css">
-  <link rel="stylesheet" href="css/epg.css">
-  <link rel="stylesheet" href="css/settings.css">
+  <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-  <!-- Application shell -->
-  <div id="app">
-    <nav class="sidebar" aria-label="Menu utama">
-      <div class="sidebar-brand">
+  <div id="splash" class="splash">
+    <div class="splash-box">
+      <div class="splash-logo">TV</div>
+      <h1>TV IPTV</h1>
+      <div class="splash-spinner"></div>
+      <p>Menyiapkan aplikasi…</p>
+    </div>
+  </div>
+
+  <div id="app" class="app">
+    <nav id="sidebar" class="sidebar" aria-label="Menu utama">
+      <div class="brand">
         <div class="brand-mark">TV</div>
-        <div class="brand-name">TV IPTV</div>
-      </div>
-      <ul class="sidebar-menu" id="sidebar-menu">
-        <!-- diisi oleh js/router.js -->
-      </ul>
-      <div class="sidebar-footer" id="sidebar-footer">
-        <div class="conn-status" id="conn-status">
-          <span class="dot"></span>
-          <span>Menjaring…</span>
+        <div class="brand-text">
+          <div class="brand-name">TV IPTV</div>
+          <div class="brand-sub">Samsung Tizen</div>
         </div>
-        <div class="text-dim" style="font-size:0.8rem;margin-top:6px">TV IPTV v1.0.0</div>
+      </div>
+
+      <ul id="sidebar-menu" class="nav-list"></ul>
+
+      <div class="nav-extra">
+        <button id="nav-playlists" class="nav-mini" data-focusable="true">
+          <span class="nav-ico" aria-hidden="true">☰</span>
+          <span class="nav-label">Playlist</span>
+          <span id="nav-playlists-count" class="nav-count">0</span>
+        </button>
+        <button id="nav-manage" class="nav-mini" data-focusable="true">
+          <span class="nav-ico" aria-hidden="true">⚙</span>
+          <span class="nav-label">Kelola channel</span>
+        </button>
+      </div>
+
+      <div class="sidebar-foot">
+        <div class="foot-clock">
+          <span id="sidebar-clock" class="clock-time">--:--</span>
+          <span id="sidebar-day" class="clock-day"></span>
+        </div>
+        <div id="conn-status" class="conn">
+          <span class="conn-dot"></span>
+          <span class="conn-label">Terhubung</span>
+        </div>
+        <div id="nav-count" class="foot-count">Belum ada channel</div>
+        <div class="foot-version">TV IPTV v1.0.0</div>
       </div>
     </nav>
 
-    <main class="main-content" id="main-content">
-      <header class="app-header">
-        <h1 id="page-title">Home</h1>
-        <div class="header-actions">
-          <button class="icon-btn" id="btn-search" aria-label="Cari">🔍</button>
-          <button class="icon-btn" id="btn-settings" aria-label="Pengaturan">⚙️</button>
-        </div>
-      </header>
-
-      <section class="view" id="view-home" aria-hidden="false"></section>
-      <section class="view hidden" id="view-live-tv" aria-hidden="true"></section>
-      <section class="view hidden" id="view-movies" aria-hidden="true"></section>
-      <section class="view hidden" id="view-series" aria-hidden="true"></section>
-      <section class="view hidden" id="view-epg" aria-hidden="true"></section>
-      <section class="view hidden" id="view-categories" aria-hidden="true"></section>
-      <section class="view hidden" id="view-favorites" aria-hidden="true"></section>
-      <section class="view hidden" id="view-search" aria-hidden="true"></section>
-      <section class="view hidden" id="view-settings" aria-hidden="true"></section>
-      <section class="view hidden" id="view-playlist-mgr" aria-hidden="true"></section>
+    <main id="main" class="main" tabindex="-1">
+      <div id="views" class="views"></div>
     </main>
-
-    <!-- Fullscreen video player overlay -->
-    <div class="player-wrapper hidden" id="player-wrapper">
-      <video id="main-video" class="video-el" poster="" playsinline></video>
-      <div class="player-loading" id="player-loading">
-        <div class="spinner"></div>
-        <div id="player-loading-text">Memuat siaran…</div>
-      </div>
-      <div class="player-info" id="player-info" aria-live="polite">
-      <div class="info-thumb" id="player-info-thumb"><div class="placeholder">📺</div></div>
-      <div class="info-text">
-        <div class="info-chno" id="player-info-chno"></div>
-        <div class="info-title" id="player-info-title"></div>
-        <div class="info-prog" id="player-info-prog"></div>
-        <div class="info-time" id="player-info-time"></div>
-        <div class="info-progress" id="player-info-progress"><div class="info-progress-bar" id="player-info-progress-bar"></div></div>
-      </div>
-    </div>
-      <div class="player-controls hidden" id="player-controls">
-        <div class="ctrl-row">
-          <button class="ctrl-btn" id="btn-ch-prev" aria-label="Channel sebelumnya">◀◀</button>
-          <button class="ctrl-btn" id="btn-play-pause" aria-label="Putar/Jeda">⏯</button>
-          <button class="ctrl-btn" id="btn-ch-next" aria-label="Channel berikutnya">▶▶</button>
-        </div>
-        <div class="ctrl-row vol-row">
-          <button class="ctrl-btn" id="btn-volume" aria-label="Volume">🔊</button>
-          <input type="range" id="volume-slider" min="0" max="1" step="0.1" value="1">
-          <button class="ctrl-btn" id="btn-mute" aria-label="Dem">🔇</button>
-        </div>
-        <div class="ctrl-row">
-          <span id="player-time">00:00 / 00:00</span>
-        </div>
-      </div>
-      <div class="player-error hidden" id="player-error">
-        <div id="player-error-msg"></div>
-        <button class="ctrl-btn" id="btn-player-retry">Coba lagi</button>
-      </div>
-    </div>
-
-    <!-- Overlays: search, epg detail, settings dialog -->
-    <div class="overlay hidden" id="overlay-backdrop"></div>
-    <div id="toast"></div>
   </div>
 
-  <script src="js/storage.js"></script>
-  <script src="js/network.js"></script>
-  <script src="js/m3u-parser.js"></script>
-  <script src="js/xmltv-parser.js"></script>
-  <script src="js/playlist.js"></script>
-  <script src="js/epg.js"></script>
-  <script src="js/channel-manager.js"></script>
+  <!-- ============================ PLAYER ============================ -->
+  <div id="player" class="player hidden" aria-hidden="true">
+    <div id="player-stage" class="player-stage">
+      <!-- Video plane Samsung Tizen (AVPlay). Diperlukan agar video, bukan cuma suara, tampil. -->
+      <object id="avplayer" type="application/avplayer" class="player-av-object"></object>
+    </div>
+
+    <div id="player-loading" class="player-loading hidden">
+      <div class="spinner"></div>
+      <div class="loading-text">Memuat siaran…</div>
+    </div>
+
+    <div id="player-error" class="player-error hidden">
+      <div class="error-card">
+        <div class="error-ico">⚠</div>
+        <h3>Siaran tidak bisa diputar</h3>
+        <p id="player-error-message"></p>
+        <div class="error-actions">
+          <button class="btn" data-focusable="true" data-player-action="close">Tutup</button>
+          <button class="btn btn-primary" data-focusable="true" data-player-action="retry">Coba lagi</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="zap-overlay" class="zap-overlay hidden">
+      <div class="zap-head">
+        <div>
+          <h2>Daftar channel</h2>
+          <p>Panah untuk memilih · OK untuk ganti · RETURN untuk kembali</p>
+        </div>
+      </div>
+      <div id="zap-list" class="zap-list"></div>
+    </div>
+
+    <div id="player-info" class="player-info">
+      <div class="pi-progress"><div id="pi-progress-bar" class="pi-progress-bar"></div></div>
+      <div class="pi-main">
+        <div id="pi-logo" class="pi-logo"></div>
+        <div class="pi-text">
+          <div class="pi-top">
+            <span id="pi-number" class="pi-number hidden"></span>
+            <span id="pi-quality" class="badge badge-info"></span>
+            <span id="pi-clock" class="pi-clock"></span>
+          </div>
+          <h1 id="pi-title"></h1>
+          <div id="pi-now" class="pi-now"></div>
+          <div id="pi-next" class="pi-next"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="player-controls" class="player-controls">
+      <button class="pc-btn" data-focusable="true" data-player-action="prev">
+        <span class="pc-ico">⏮</span><span class="pc-label">Sebelumnya</span>
+      </button>
+      <button class="pc-btn" data-focusable="true" data-player-action="toggle">
+        <span class="pc-ico">⏯</span><span class="pc-label">Putar / Jeda</span>
+      </button>
+      <button class="pc-btn" data-focusable="true" data-player-action="next">
+        <span class="pc-ico">⏭</span><span class="pc-label">Berikutnya</span>
+      </button>
+      <button id="btn-fav" class="pc-btn" data-focusable="true" data-player-action="favorite">
+        <span class="pc-ico">☆</span><span class="pc-label">Favorit</span>
+      </button>
+      <button id="btn-mute" class="pc-btn" data-focusable="true" data-player-action="mute">
+        <span class="pc-ico">🔊</span><span class="pc-label">Bisu</span>
+      </button>
+      <button class="pc-btn" data-focusable="true" data-player-action="list">
+        <span class="pc-ico">☰</span><span class="pc-label">Daftar</span>
+      </button>
+      <button class="pc-btn" data-focusable="true" data-player-action="aspect">
+        <span class="pc-ico">⛶</span><span class="pc-label">Rasio</span>
+      </button>
+      <button class="pc-btn pc-close" data-focusable="true" data-player-action="close">
+        <span class="pc-ico">✕</span><span class="pc-label">Tutup</span>
+      </button>
+    </div>
+
+    <div id="volume-indicator" class="volume-indicator"></div>
+  </div>
+
+  <script src="js/core/util.js"></script>
+  <script src="js/core/hash.js"></script>
+  <script src="js/core/db.js"></script>
+  <script src="js/core/store.js"></script>
+  <script src="js/core/keys.js"></script>
+  <script src="js/core/focus.js"></script>
+  <script src="js/core/ui.js"></script>
+
+  <script src="js/data/net.js"></script>
+  <script src="js/data/m3u.js"></script>
+  <script src="js/data/xmltv.js"></script>
+  <script src="js/data/playlists.js"></script>
+  <script src="js/data/epg.js"></script>
+  <script src="js/data/library.js"></script>
+  <script src="js/data/backup.js"></script>
+
   <script src="js/player.js"></script>
-  <script src="js/navigation.js"></script>
-  <script src="js/remote.js"></script>
-  <script src="js/search.js"></script>
-  <script src="js/settings.js"></script>
-  <script src="js/router.js"></script>
+
+  <script src="js/views/common.js"></script>
+  <script src="js/views/home.js"></script>
+  <script src="js/views/browse.js"></script>
+  <script src="js/views/epg.js"></script>
+  <script src="js/views/manage.js"></script>
+  <script src="js/views/search.js"></script>
+  <script src="js/views/playlists.js"></script>
+  <script src="js/views/epg-sources.js"></script>
+  <script src="js/views/epg-map.js"></script>
+  <script src="js/views/settings.js"></script>
+
   <script src="js/app.js"></script>
 </body>
 </html>
