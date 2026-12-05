@@ -1,0 +1,147 @@
+/* ==========================================================================
+   EPG Guide — jadwal acara berbasis channel (XMLTV)
+   ========================================================================== */
+
+.epg-toolbar {
+  display: flex; align-items: center; gap: var(--space-sm);
+  margin-bottom: var(--space-lg);
+  flex-wrap: wrap;
+}
+.epg-date-nav { display: flex; align-items: center; gap: var(--space-sm); }
+.epg-date-btn {
+  width: 44px; height: 44px; border-radius: var(--radius-sm);
+  background: var(--color-surface); border: 1px solid var(--color-border);
+  color: var(--color-text); font-weight: 700; font-size: 1rem;
+}
+.epg-date-btn.active { background: var(--color-accent); color: #fff; border-color: var(--color-accent); }
+.epg-date-label { font-size: 1rem; color: var(--color-text-muted); min-width: 110px; text-align: center; font-weight: 700; }
+
+.epg-wrapper {
+  display: flex;
+  height: calc(100vh - 260px);
+  overflow: hidden;
+  gap: 0;
+}
+
+/* Kolom channel (kiri) */
+.epg-channel-col {
+  width: 260px;
+  flex-shrink: 0;
+  overflow-y: auto;
+  border-right: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+.epg-channel-list { list-style: none; padding: 0; }
+.epg-channel-item {
+  display: flex; align-items: center; gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border-bottom: 1px solid var(--color-border);
+  font-size: 0.95rem; color: var(--color-text-muted);
+  cursor: pointer; transition: var(--transition);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.epg-channel-item:hover { background: var(--color-surface-lift); color: var(--color-text); }
+.epg-channel-item.active { background: var(--color-accent-dim); color: var(--color-accent); border-right: 3px solid var(--color-accent); padding-right: calc(var(--space-md) - 3px); }
+.epg-channel-item.now { color: var(--color-success); }
+.epg-channel-thumb {
+  width: 32px; height: 20px; flex-shrink: 0;
+  background: #000; border-radius: 3px; overflow: hidden;
+}
+.epg-channel-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0; transition: opacity 0.3s; }
+.epg-channel-thumb img.loaded { opacity: 1; }
+
+/ * timeline grid (kanan) */
+.epg-timeline-col {
+  flex: 1;
+  overflow: auto;
+  position: relative;
+  background: var(--color-bg);
+}
+.epg-times {
+  position: sticky; top: 0; z-index: 5;
+  display: flex; height: 40px;
+  border-bottom: 1px solid var(--color-border);
+  background: rgba(20, 24, 32, 0.9);
+}
+.epg-time-cell {
+  flex: 1; min-width: 100px; text-align: center;
+  font-size: 0.8rem; color: var(--color-text-dim); line-height: 40px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  border-right: 1px solid var(--color-border);
+}
+
+.epg-grid {
+  display: flex;
+  min-width: 2400px; /* lebar cukup untuk hari penuh */
+}
+.epg-day-col {
+  flex: 1;
+  border-right: 1px solid var(--color-border);
+  min-width: 1000px;
+}
+.epg-day-header {
+  position: sticky; top: 40px; z-index: 4;
+  height: 36px; background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 1rem; color: var(--color-text);
+}
+
+.epg-programs { position: relative; min-height: 600px; }
+.epg-program {
+  position: absolute;
+  left: 0;
+  height: 44px;
+  border-radius: 6px;
+  border: 1px solid rgba(255,255,255,0.2);
+  overflow: hidden;
+  font-size: 0.85rem; color: #fff;
+  cursor: pointer; transition: var(--transition);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+}
+.epg-program:hover { z-index: 2; filter: brightness(1.15); }
+.epg-program.now { border-color: var(--color-success); box-shadow: 0 0 0 2px var(--color-success); }
+.epg-program-upcoming { opacity: 0.85; }
+.epg-program-body {
+  padding: 6px 10px;
+  display: flex; flex-direction: column; gap: 2px;
+  overflow: hidden;
+}
+.epg-program-title { font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2; }
+.epg-program-desc { font-size: 0.78rem; color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.epg-program-time {
+  position: absolute; bottom: 4px; left: 8px; right: 8px;
+  font-size: 0.75rem; color: #94a3b8;
+}
+
+.epg-progress {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  height: 3px; background: rgba(255,255,255,0.35);
+  transform-origin: left center;
+}
+
+.epg-placeholder { text-align: center; padding: var(--space-xl); color: var(--color-text-muted); }
+
+.epg-status {
+  font-size: 0.85rem; color: var(--color-text-muted); margin-bottom: var(--space-sm);
+}
+
+/* Program detail popup (overlay) */
+.epg-detail {
+  position: fixed; inset: 0; z-index: 250;
+  background: rgba(0,0,0,0.8); backdrop-filter: blur(6px);
+  display: flex; align-items: center; justify-content: center;
+  padding: var(--space-xl);
+}
+.epg-detail.hidden { display: none; }
+.epg-detail-card {
+  background: var(--color-surface); border: 1px solid var(--color-border);
+  border-radius: var(--radius); width: min(720px, 90vw); max-height: 80vh;
+  overflow-y: auto; padding: var(--space-xl);
+}
+.epg-detail-close {
+  position: absolute; top: var(--space-md); right: var(--space-md);
+  width: 44px; height: 44px; border-radius: 50%;
+  background: rgba(255,255,255,0.1); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+}

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TV IPTV — Samsung Tizen</title>
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/player.css">
+  <link rel="stylesheet" href="css/epg.css">
+  <link rel="stylesheet" href="css/settings.css">
+</head>
+<body>
+  <!-- Application shell -->
+  <div id="app">
+    <nav class="sidebar" aria-label="Menu utama">
+      <div class="sidebar-brand">
+        <div class="brand-mark">TV</div>
+        <div class="brand-name">TV IPTV</div>
+      </div>
+      <ul class="sidebar-menu" id="sidebar-menu">
+        <!-- diisi oleh js/router.js -->
+      </ul>
+      <div class="sidebar-footer" id="sidebar-footer">
+        <div class="conn-status" id="conn-status">
+          <span class="dot"></span>
+          <span>Menjaring…</span>
+        </div>
+        <div class="text-dim" style="font-size:0.8rem;margin-top:6px">TV IPTV v1.0.0</div>
+      </div>
+    </nav>
+
+    <main class="main-content" id="main-content">
+      <header class="app-header">
+        <h1 id="page-title">Home</h1>
+        <div class="header-actions">
+          <button class="icon-btn" id="btn-search" aria-label="Cari">🔍</button>
+          <button class="icon-btn" id="btn-settings" aria-label="Pengaturan">⚙️</button>
+        </div>
+      </header>
+
+      <section class="view" id="view-home" aria-hidden="false"></section>
+      <section class="view hidden" id="view-live-tv" aria-hidden="true"></section>
+      <section class="view hidden" id="view-movies" aria-hidden="true"></section>
+      <section class="view hidden" id="view-series" aria-hidden="true"></section>
+      <section class="view hidden" id="view-epg" aria-hidden="true"></section>
+      <section class="view hidden" id="view-categories" aria-hidden="true"></section>
+      <section class="view hidden" id="view-favorites" aria-hidden="true"></section>
+      <section class="view hidden" id="view-search" aria-hidden="true"></section>
+      <section class="view hidden" id="view-settings" aria-hidden="true"></section>
+      <section class="view hidden" id="view-playlist-mgr" aria-hidden="true"></section>
+    </main>
+
+    <!-- Fullscreen video player overlay -->
+    <div class="player-wrapper hidden" id="player-wrapper">
+      <video id="main-video" class="video-el" poster="" playsinline></video>
+      <div class="player-loading" id="player-loading">
+        <div class="spinner"></div>
+        <div id="player-loading-text">Memuat siaran…</div>
+      </div>
+      <div class="player-info" id="player-info" aria-live="polite">
+      <div class="info-thumb" id="player-info-thumb"><div class="placeholder">📺</div></div>
+      <div class="info-text">
+        <div class="info-chno" id="player-info-chno"></div>
+        <div class="info-title" id="player-info-title"></div>
+        <div class="info-prog" id="player-info-prog"></div>
+        <div class="info-time" id="player-info-time"></div>
+        <div class="info-progress" id="player-info-progress"><div class="info-progress-bar" id="player-info-progress-bar"></div></div>
+      </div>
+    </div>
+      <div class="player-controls hidden" id="player-controls">
+        <div class="ctrl-row">
+          <button class="ctrl-btn" id="btn-ch-prev" aria-label="Channel sebelumnya">◀◀</button>
+          <button class="ctrl-btn" id="btn-play-pause" aria-label="Putar/Jeda">⏯</button>
+          <button class="ctrl-btn" id="btn-ch-next" aria-label="Channel berikutnya">▶▶</button>
+        </div>
+        <div class="ctrl-row vol-row">
+          <button class="ctrl-btn" id="btn-volume" aria-label="Volume">🔊</button>
+          <input type="range" id="volume-slider" min="0" max="1" step="0.1" value="1">
+          <button class="ctrl-btn" id="btn-mute" aria-label="Dem">🔇</button>
+        </div>
+        <div class="ctrl-row">
+          <span id="player-time">00:00 / 00:00</span>
+        </div>
+      </div>
+      <div class="player-error hidden" id="player-error">
+        <div id="player-error-msg"></div>
+        <button class="ctrl-btn" id="btn-player-retry">Coba lagi</button>
+      </div>
+    </div>
+
+    <!-- Overlays: search, epg detail, settings dialog -->
+    <div class="overlay hidden" id="overlay-backdrop"></div>
+    <div id="toast"></div>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/network.js"></script>
+  <script src="js/m3u-parser.js"></script>
+  <script src="js/xmltv-parser.js"></script>
+  <script src="js/playlist.js"></script>
+  <script src="js/epg.js"></script>
+  <script src="js/channel-manager.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/navigation.js"></script>
+  <script src="js/remote.js"></script>
+  <script src="js/search.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/router.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
