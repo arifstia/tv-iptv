@@ -1,4 +1,6 @@
-# TV IPTV (Tizen OS)
+# TV IPTV samsung tizen
+
+by: ar_sep
 
 Aplikasi IPTV untuk Samsung Smart TV (Tizen Web App). Bisa dipasang sebagai paket `.wgt`.
 
