@@ -6,7 +6,7 @@ by: ar_sep
 
 An IPTV app for Samsung Smart TV (Tizen Web App), shipped as a `.wgt` package.
 
-Current version: **2.2.1** · [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+Current version: **2.2.1** · [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 
 Repo: https://github.com/arifstia/tv-iptv  
 Releases: https://github.com/arifstia/tv-iptv/releases
@@ -72,7 +72,7 @@ TV-IPTV/
 ├── config.xml          # Tizen manifest (wgt)
 ├── index.html          # Entry point
 ├── icon.png
-├── LICENSE             # MIT license
+├── LICENSE             # GPL-3.0 license
 ├── README.md           # English docs
 ├── README.id.md        # Indonesian docs
 ├── WORKPLAN.md         # English work plan
@@ -162,14 +162,16 @@ the channel. Reminders only run while the app is open.
 
 ## License
 
-Released under the [MIT License](LICENSE) © 2026 ar_sep.
+Released under the [GNU General Public License v3.0](LICENSE) © 2026 ar_sep.
 
-You may use, copy, modify and redistribute the code, including commercially,
-as long as the copyright notice and license text are kept.
+You may use, study, modify and redistribute the code, including commercially,
+but **any modified version you distribute must stay open source under the same
+license**. Closed-source forks are not allowed. The copyright notice and license
+text must be kept.
 
-The MIT license covers the application code only. IPTV streams, playlists,
-logos and programme data belong to their respective providers — use only
-sources you are allowed to access.
+The license covers the application code only. IPTV streams, playlists, logos and
+programme data belong to their respective providers — use only sources you are
+allowed to access.
 
 ## Notes
 

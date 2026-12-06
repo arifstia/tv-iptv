@@ -6,7 +6,7 @@ by: ar_sep
 
 Aplikasi IPTV untuk Samsung Smart TV (Tizen Web App). Bisa dipasang sebagai paket `.wgt`.
 
-Versi saat ini: **2.2.1** · [![Lisensi: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+Versi saat ini: **2.2.1** · [![Lisensi: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 
 Repo: https://github.com/arifstia/tv-iptv  
 Rilis: https://github.com/arifstia/tv-iptv/releases
@@ -70,7 +70,7 @@ TV-IPTV/
 ├── config.xml          # Manifest Tizen (wgt)
 ├── index.html          # Entry point
 ├── icon.png
-├── LICENSE             # lisensi MIT
+├── LICENSE             # lisensi GPL-3.0
 ├── README.md           # dokumentasi Inggris
 ├── README.id.md        # dokumentasi Indonesia
 ├── WORKPLAN.md         # work plan Inggris
@@ -160,12 +160,14 @@ langsung menonton. Pengingat hanya berjalan selama aplikasi terbuka.
 
 ## Lisensi
 
-Dirilis dengan [Lisensi MIT](LICENSE) © 2026 ar_sep.
+Dirilis dengan [GNU General Public License v3.0](LICENSE) © 2026 ar_sep.
 
-Boleh dipakai, disalin, diubah, dan disebarkan — termasuk untuk keperluan
-komersial — selama teks hak cipta dan lisensi tetap disertakan.
+Boleh dipakai, dipelajari, diubah, dan disebarkan — termasuk untuk keperluan
+komersial — **tapi versi modifikasi yang dibagikan wajib tetap open source dengan
+lisensi yang sama**. Fork tertutup tidak diperbolehkan. Teks hak cipta dan lisensi
+wajib tetap disertakan.
 
-Lisensi MIT hanya berlaku untuk kode aplikasi. Stream, playlist, logo, dan data
+Lisensi ini hanya berlaku untuk kode aplikasi. Stream, playlist, logo, dan data
 acara IPTV tetap milik penyedianya masing-masing — pakai sumber yang sah/berizin.
 
 ## Catatan
