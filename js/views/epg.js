@@ -71,7 +71,8 @@ const EpgView = (() => {
           const left = ((s - start) / (end - start)) * 100;
           const width = Math.max(((e - s) / (end - start)) * 100, 0.6);
           const live = p.s <= Date.now() && Date.now() < p.e;
-          return `<button class="epg-prog ${live ? 'is-live' : ''}" data-focusable="true"
+          const reminded = p.s > Date.now() && window.Reminder && Reminder.has(ch.key, p.s);
+          return `<button class="epg-prog ${live ? 'is-live' : ''} ${reminded ? 'has-reminder' : ''}" data-focusable="true"
             data-prog="${V.esc(ch.key)}|${p.s}" style="left:${left}%;width:${width}%"
             data-focus-id="prog-${V.esc(ch.key)}-${p.s}">
             <span class="p-title">${V.esc(p.t)}</span>
@@ -188,6 +189,8 @@ const EpgView = (() => {
     const p = programs.find(x => x.s === startMs);
     if (!p) return;
     const status = p.e < Date.now() ? 'Sudah lewat' : p.s > Date.now() ? 'Akan datang' : 'Sedang tayang';
+    const upcoming = p.s > Date.now();
+    const hasReminder = upcoming && Reminder.has(channelKey, p.s);
     UI.open({
       title: p.t,
       subtitle: `${ch.title} · ${U.fmtDate(new Date(p.s))}`,
@@ -201,11 +204,35 @@ const EpgView = (() => {
         </div>`,
       actions: [
         { label: 'Tutup', value: null },
+        ...(upcoming ? [{ label: hasReminder ? 'Batalkan pengingat' : 'Ingatkan', value: 'remind' }] : []),
         { label: 'Tonton channel', value: 'watch', primary: true },
       ],
       width: '640px',
     }).then(res => {
-      if (res && res.action === 'watch') App.playKey(channelKey, visibleChannels());
+      if (!res) return;
+      if (res.action === 'watch') { App.playKey(channelKey, visibleChannels()); return; }
+      if (res.action !== 'remind') return;
+
+      const added = Reminder.toggle({
+        channelKey,
+        channel: ch.title,
+        title: p.t,
+        start: p.s,
+        stop: p.e,
+      });
+      markReminder(channelKey, p.s, added);
+      if (added) UI.toast(`Pengingat diset untuk ${U.fmtTime(new Date(p.s))}`, { ms: 4000 });
+      else UI.toast('Pengingat dibatalkan');
+    });
+  }
+
+  /** Tandai blok program tanpa render ulang seluruh grid. */
+  function markReminder(channelKey, startMs, on) {
+    document.querySelectorAll('#view-epg [data-prog]').forEach(el => {
+      const [key, start] = String(el.dataset.prog || '').split('|');
+      if (key === channelKey && Number(start) === Number(startMs)) {
+        el.classList.toggle('has-reminder', !!on);
+      }
     });
   }
 

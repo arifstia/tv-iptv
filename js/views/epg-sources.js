@@ -2,8 +2,9 @@
  * epg-sources.js — kelola sumber XMLTV: tambah, aktif/nonaktif, refresh, hapus.
  */
 const EpgSourcesView = (() => {
-  function maskedHost(url) {
-    try { return new URL(url).hostname; } catch (e) { return '—'; }
+  /** URL XMLTV juga bisa memuat token: jangan pernah tampilkan utuh. */
+  function hiddenLine(src) {
+    return `<div class="pl-url pl-url-hidden">${V.icon('lock')}<span>URL sumber disembunyikan</span><em>${src.enabled ? 'XMLTV' : 'XMLTV · nonaktif'}</em></div>`;
   }
 
   function statusBadge(src) {
@@ -40,7 +41,7 @@ const EpgSourcesView = (() => {
               <span class="pl-dot ${src.status === 'ok' ? 'ok' : src.status === 'error' ? 'err' : 'idle'}"></span>
               <div class="pl-title-wrap">
                 <div class="pl-title">${V.esc(src.name)}</div>
-                <div class="pl-url">${V.esc(maskedHost(src.url))}${src.enabled ? '' : ' · nonaktif'}</div>
+                ${hiddenLine(src)}
               </div>
               <span class="pl-status">${statusBadge(src)}</span>
             </div>
@@ -49,11 +50,12 @@ const EpgSourcesView = (() => {
               <span><b>${src.programCount || 0}</b> program</span>
               <span class="dim">${src.lastRefresh ? 'Diperbarui ' + U.fmtDate(new Date(src.lastRefresh)) : 'Belum dimuat'}</span>
             </div>
-            ${src.error ? `<div class="pl-error">${V.esc(src.error)}</div>` : ''}
+            ${src.error ? `<div class="pl-error">${V.esc(U.redact(src.error))}</div>` : ''}
             <div class="pl-actions">
               <button class="btn btn-sm" data-focusable="true" data-act="es-toggle" data-id="${V.esc(src.id)}">${src.enabled ? 'Nonaktifkan' : 'Aktifkan'}</button>
               <button class="btn btn-sm" data-focusable="true" data-act="es-refresh" data-id="${V.esc(src.id)}">Refresh</button>
               <button class="btn btn-sm" data-focusable="true" data-act="es-rename" data-id="${V.esc(src.id)}">Ubah nama</button>
+              <button class="btn btn-sm" data-focusable="true" data-act="es-url" data-id="${V.esc(src.id)}">Ganti URL</button>
               <button class="btn btn-sm btn-danger" data-focusable="true" data-act="es-delete" data-id="${V.esc(src.id)}">Hapus</button>
             </div>
           </div>`).join('')}
@@ -96,6 +98,21 @@ const EpgSourcesView = (() => {
       });
       return;
     }
+    if (name === 'es-url') {
+      UI.prompt({
+        title: 'Ganti URL sumber EPG',
+        label: 'URL XMLTV baru',
+        placeholder: 'http://server/epg.xml.gz',
+        hint: 'URL lama disembunyikan demi keamanan · kosongkan untuk batal',
+      }).then(value => {
+        if (value == null || !value.trim()) return;
+        if (!U.isHttp(value.trim())) { UI.toast('URL harus diawali http:// atau https://', { type: 'error' }); return; }
+        try { EPG.updateSource(id, { url: value.trim() }); }
+        catch (e) { UI.toast(U.redact(e.message), { type: 'error' }); return; }
+        refreshOne(root, id);
+      });
+      return;
+    }
     if (name === 'es-delete') {
       const src = EPG.sources().find(s => s.id === id);
       UI.confirm({
@@ -134,7 +151,7 @@ const EpgSourcesView = (() => {
         try {
           src = EPG.addSource({ name: name || 'EPG', url: url.trim() });
         } catch (e) {
-          UI.toast(e.message, { type: 'error' });
+          UI.toast(U.redact(e.message), { type: 'error' });
           return;
         }
         const close = UI.busy('Mengunduh XMLTV…');
@@ -183,7 +200,7 @@ const EpgSourcesView = (() => {
       UI.toast(errors ? `${errors} sumber gagal diperbarui` : 'Semua sumber EPG diperbarui');
     } catch (e) {
       close();
-      UI.toast(e.message, { type: 'error' });
+      UI.toast(U.redact(e.message), { type: 'error' });
     }
   }
 

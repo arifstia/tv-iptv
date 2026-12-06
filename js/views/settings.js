@@ -43,10 +43,26 @@ const SettingsView = (() => {
         ])}
 
         ${section('Tampilan', [
+          row('language', 'Bahasa', 'Bahasa tampilan aplikasi', s.lang === 'en' ? 'English' : 'Bahasa Indonesia'),
           row('startup', 'Halaman awal', 'Saat aplikasi dibuka', V.esc(startupLabel(s.startup))),
+          row('text-size', 'Ukuran teks', 'Besar kecilnya tulisan di seluruh aplikasi', V.esc(Theme.sizeLabel(s.textSize))),
           row('toggle-numbers', 'Tampilkan nomor channel', 'Nomor dari tvg-chno bila ada', onOff(s.showChannelNumbers)),
           row('toggle-motion', 'Kurangi animasi', 'Untuk TV yang terasa lambat', onOff(s.reduceMotion)),
         ])}
+
+        <section class="set-section">
+          <h3>Tema warna</h3>
+          <p class="set-note">Pilih palet aksen. Berlaku langsung di seluruh aplikasi.</p>
+          <div class="theme-picker">
+            ${Theme.LIST.map(t => `
+              <button class="theme-swatch ${Theme.currentTheme() === t.id ? 'is-active' : ''}"
+                data-focusable="true" data-act="theme" data-value="${t.id}">
+                <span class="theme-dot" style="--sw1:${t.c1};--sw2:${t.c2}" aria-hidden="true"></span>
+                <span><span class="theme-name">${V.esc(t.name)}</span>
+                <span class="theme-note">${V.esc(t.note)}</span></span>
+              </button>`).join('')}
+          </div>
+        </section>
 
         ${section('Playlist', [
           row('open-playlists', 'Kelola playlist', `${pl.length} playlist · ${counts.total} channel`, ''),
@@ -77,7 +93,7 @@ const SettingsView = (() => {
         ])}
 
         ${section('Tentang', [
-          row('about', 'TV IPTV samsung tizen', 'Versi 2.1.0 · by ar_sep', ''),
+          row('about', 'TV IPTV samsung tizen', 'Versi 2.2.1 · by ar_sep', ''),
         ], `Pemutar: ${Player.backendName()} · ${screen.width}×${screen.height}${Player.lastTuning().length ? ' · Tuning aktif: ' + Player.lastTuning().join(', ') : ''}`)}
       </div>`);
 
@@ -199,6 +215,40 @@ const SettingsView = (() => {
             { label: 'Channel terakhir', value: 'last', note: 'Langsung putar channel terakhir' },
           ],
         }).then(v => { if (v != null) { Store.patchSettings({ startup: v }); rerender(act); } });
+        break;
+      case 'language':
+        UI.choice({
+          title: 'Bahasa',
+          items: [
+            { label: 'Bahasa Indonesia', value: 'id', note: 'Tampilan bahasa Indonesia' },
+            { label: 'English', value: 'en', note: 'English interface' },
+          ],
+        }).then(v => {
+          if (v == null) return;
+          Store.patchSettings({ lang: v });
+          I18n.setLang(v);
+          rerender('language');
+        });
+        break;
+      case 'theme': {
+        const value = rowEl.dataset.value;
+        Theme.applyTheme(value, { persist: true });
+        root.querySelectorAll('[data-act="theme"]').forEach(el => {
+          el.classList.toggle('is-active', el.dataset.value === value);
+        });
+        Focus.focus(rowEl, { force: true, scroll: false });
+        break;
+      }
+      case 'text-size':
+        UI.choice({
+          title: 'Ukuran teks',
+          subtitle: 'Berlaku untuk seluruh tampilan aplikasi',
+          items: Theme.TEXT_SIZES.map(t => ({ label: t.label, value: t.id, note: t.note })),
+        }).then(v => {
+          if (v == null) return;
+          Theme.applyTextSize(v, { persist: true });
+          rerender('text-size');
+        });
         break;
       case 'toggle-numbers':
         Store.patchSettings({ showChannelNumbers: !s.showChannelNumbers });
@@ -396,6 +446,8 @@ const SettingsView = (() => {
     try {
       const text = picked === 'internal' ? localStorage.getItem('tviptv.backup.last') : await Backup.read(picked);
       Store.importData(JSON.parse(text));
+      Theme.init();
+      I18n.setLang(Store.state.settings.lang);
       await App.refreshLibrary(true);
       UI.toast('Backup dipulihkan');
       App.go('home');
@@ -418,6 +470,8 @@ const SettingsView = (() => {
       if (!res || res.action !== 'ok' || !res.value) return;
       try {
         Store.importData(JSON.parse(res.value));
+        Theme.init();
+        I18n.setLang(Store.state.settings.lang);
         App.refreshLibrary(true).then(() => {
           UI.toast('Backup dipulihkan');
           App.go('home');
@@ -435,7 +489,7 @@ const SettingsView = (() => {
     const counts = Library.counts();
     UI.open({
       title: 'TV IPTV samsung tizen',
-      subtitle: 'Versi 2.1.0 · by ar_sep',
+      subtitle: 'Versi 2.2.1 · by ar_sep',
       html: `<div class="about-grid">
         <div><span>Model TV</span><b>${V.esc(model)}</b></div>
         <div><span>Resolusi</span><b>${screen.width}×${screen.height}</b></div>

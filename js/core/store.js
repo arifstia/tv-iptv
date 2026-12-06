@@ -23,7 +23,9 @@ const Store = (() => {
     autoUpdatePlaylists: true,
     playlistRefreshHours: 24,
     epgRefreshHours: 12,
-    theme: 'midnight',
+    theme: 'aurora',          // aurora | ocean | emerald | violet | sunset | graphite
+    lang: 'id',              // id | en
+    textSize: 'md',          // sm | md | lg | xl
     reduceMotion: false,
     exitConfirm: true,
     lastChannel: null,
@@ -50,6 +52,7 @@ const Store = (() => {
     epgMap: {},
     parental: { ...DEFAULT_PARENTAL },
     searchHistory: [],
+    reminders: [],
     schema: SCHEMA,
   };
 
@@ -81,7 +84,7 @@ const Store = (() => {
     if (settings && typeof settings === 'object') {
       state.settings = { ...DEFAULT_SETTINGS, ...settings };
     }
-    for (const key of ['playlists', 'epgSources', 'favorites', 'hidden', 'recent', 'searchHistory']) {
+    for (const key of ['playlists', 'epgSources', 'favorites', 'hidden', 'recent', 'searchHistory', 'reminders']) {
       const value = rawGet(key);
       if (Array.isArray(value)) state[key] = value;
     }
@@ -99,6 +102,7 @@ const Store = (() => {
     // Bersihkan data yang bentuknya rusak.
     state.favorites = state.favorites.filter(v => typeof v === 'string');
     state.hidden = state.hidden.filter(v => typeof v === 'string');
+    state.reminders = state.reminders.filter(r => r && r.channelKey && Number(r.start));
     return state;
   }
 
@@ -189,6 +193,7 @@ const Store = (() => {
       epgMap: state.epgMap,
       parental: state.parental,
       searchHistory: state.searchHistory,
+      reminders: state.reminders,
     };
   }
 
@@ -219,7 +224,7 @@ const Store = (() => {
       state.settings = { ...DEFAULT_SETTINGS, ...payload.settings };
       save('settings');
     }
-    for (const key of ['playlists', 'epgSources', 'favorites', 'hidden', 'recent', 'searchHistory']) {
+    for (const key of ['playlists', 'epgSources', 'favorites', 'hidden', 'recent', 'searchHistory', 'reminders']) {
       if (Array.isArray(payload[key])) apply(key, payload[key]);
     }
     if (payload.progress && typeof payload.progress === 'object') apply('progress', payload.progress);

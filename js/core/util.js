@@ -56,15 +56,35 @@ const U = (() => {
   const timeFmt = new Intl.DateTimeFormat('id-ID', {
     timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: false,
   });
+  const timeFmtEn = new Intl.DateTimeFormat('en-GB', {
+    timeZone: TZ, hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  });
   const dateFmt = new Intl.DateTimeFormat('id-ID', {
+    timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long',
+  });
+  const dateFmtEn = new Intl.DateTimeFormat('en-GB', {
     timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long',
   });
   const dayKeyFmt = new Intl.DateTimeFormat('en-CA', {
     timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit',
   });
 
-  function fmtTime(date) { return date ? timeFmt.format(date) : ''; }
-  function fmtDate(date) { return date ? dateFmt.format(date) : ''; }
+  function fmtTime(date) {
+    if (!date) return '';
+    const en = window.I18n && I18n.current() === 'en';
+    return (en ? timeFmtEn : timeFmt).format(date);
+  }
+  function fmtDate(date) {
+    if (!date) return '';
+    const en = window.I18n && I18n.current() === 'en';
+    return (en ? dateFmtEn : dateFmt).format(date);
+  }
+
+  // Jam dinding HH:MM (tanpa detik) — dipakai jam di layar tonton.
+  const hhmmFmt = new Intl.DateTimeFormat('en-GB', {
+    timeZone: TZ, hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  });
+  function fmtHourMinute(date = new Date()) { return hhmmFmt.format(date); }
 
   function dayStart(date = new Date()) {
     // Tengah malam waktu Asia/Jakarta, dikembalikan sebagai Date UTC.
@@ -136,6 +156,26 @@ const U = (() => {
 
   function isHttp(url) { return /^https?:\/\//i.test(String(url || '')); }
 
+  /**
+   * Buang alamat lengkap dari teks bebas (pesan error, toast, log tampilan).
+   * Token langganan di query string tidak boleh muncul di layar TV.
+   */
+  function redact(value) {
+    return String(value == null ? '' : value).replace(/https?:\/\/[^\s'"<>]+/gi, match => {
+      try {
+        const u = new URL(match.replace(/[.,;)]+$/, ''));
+        return `${u.protocol}//${u.hostname}${u.port ? ':' + u.port : ''}/…`;
+      } catch (e) {
+        return 'URL disembunyikan';
+      }
+    });
+  }
+
+  /** Label aman untuk URL tersimpan: tidak pernah menampilkan path/token. */
+  function hiddenUrl(url) {
+    return isHttp(url) ? 'URL disembunyikan' : '—';
+  }
+
   /** Hash pendek & stabil untuk kunci channel yang tahan refresh playlist. */
   function hash(value) {
     let h = 5381;
@@ -146,9 +186,9 @@ const U = (() => {
 
   return {
     escapeHtml, decodeEntities, stripTags, normalizeName, baseName,
-    fmtTime, fmtDate, dayStart, addDays, dayKey: d => dayKeyFmt.format(d),
+    fmtTime, fmtDate, fmtHourMinute, dayStart, addDays, dayKey: d => dayKeyFmt.format(d),
     fmtDuration, fmtClock, clamp, pad2, debounce, uid, deepClone, bytesLabel,
-    initials, colorFor, isHttp, hash, TZ,
+    initials, colorFor, isHttp, hash, redact, hiddenUrl, TZ,
   };
 })();
 window.U = U;

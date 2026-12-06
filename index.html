@@ -75,6 +75,20 @@
 
     <div id="subtitle-layer" class="subtitle-layer sub-md" aria-live="off"></div>
 
+    <!-- Jam dinding: tetap terlihat saat menonton supaya tidak lupa waktu. -->
+    <div id="player-clock" class="player-clock" aria-hidden="true">--:--</div>
+
+    <!-- Info stream: resolusi, bitrate, buffer, frame drop. -->
+    <div id="stream-info" class="stream-info hidden" aria-hidden="true">
+      <div class="si-head"><span>Info stream</span><em id="si-backend">—</em></div>
+      <div class="si-row"><span>Resolusi</span><b id="si-res">—</b></div>
+      <div class="si-row"><span>Codec</span><b id="si-codec">—</b></div>
+      <div class="si-row"><span>Bitrate</span><b id="si-bitrate">—</b></div>
+      <div class="si-row"><span>FPS</span><b id="si-fps">—</b></div>
+      <div class="si-row"><span>Buffer</span><b id="si-buffer">—</b></div>
+      <div class="si-row"><span>Frame drop</span><b id="si-drop">—</b></div>
+    </div>
+
     <div id="player-loading" class="player-loading hidden">
       <div class="spinner"></div>
       <div class="loading-text">Memuat siaran…</div>
@@ -160,6 +174,10 @@
         <span class="pc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.2V4h5.2M20 9.2V4h-5.2M4 14.8V20h5.2M20 14.8V20h-5.2"/></svg></span>
         <span class="pc-label">Rasio</span>
       </button>
+      <button class="pc-btn" data-focusable="true" data-player-action="info" aria-label="Info stream">
+        <span class="pc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 10.8v5.4"/><circle cx="12" cy="7.7" r="1.05" fill="currentColor" stroke="none"/></svg></span>
+        <span class="pc-label">Info</span>
+      </button>
       <span class="pc-sep" aria-hidden="true"></span>
       <button class="pc-btn pc-close" data-focusable="true" data-player-action="close" aria-label="Tutup">
         <span class="pc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m6.2 6.2 11.6 11.6M17.8 6.2 6.2 17.8"/></svg></span>
@@ -180,6 +198,8 @@
   <script src="js/core/hash.js"></script>
   <script src="js/core/db.js"></script>
   <script src="js/core/store.js"></script>
+  <script src="js/core/theme.js"></script>
+  <script src="js/core/i18n.js"></script>
   <script src="js/core/keys.js"></script>
   <script src="js/core/focus.js"></script>
   <script src="js/core/ui.js"></script>
@@ -194,6 +214,7 @@
   <script src="js/data/backup.js"></script>
 
   <script src="js/player.js"></script>
+  <script src="js/reminder.js"></script>
 
   <script src="js/views/common.js"></script>
   <script src="js/views/home.js"></script>

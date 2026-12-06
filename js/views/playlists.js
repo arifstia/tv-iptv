@@ -2,11 +2,11 @@
  * playlists.js (view) — kelola banyak playlist (M3U dan Xtream Codes).
  */
 const PlaylistsView = (() => {
-  function maskedUrl(url) {
-    try {
-      const u = new URL(url);
-      return `${u.hostname}${u.port ? ':' + u.port : ''}`;
-    } catch (e) { return '—'; }
+  /** URL tidak pernah ditampilkan utuh: token langganan jangan sampai terlihat. */
+  function hiddenUrlLine(p) {
+    const label = p.type === 'xtream' ? 'Alamat server disembunyikan' : 'URL playlist disembunyikan';
+    const extra = [p.type === 'xtream' ? 'Xtream' : 'M3U', p.enabled ? '' : 'nonaktif'].filter(Boolean).join(' · ');
+    return `<div class="pl-url pl-url-hidden">${V.icon('lock')}<span>${label}</span><em>${extra}</em></div>`;
   }
 
   function accountLine(acc) {
@@ -47,7 +47,7 @@ const PlaylistsView = (() => {
               <span class="pl-dot ${p.status === 'ok' ? 'ok' : p.status === 'error' ? 'err' : 'idle'}"></span>
               <div class="pl-title-wrap">
                 <div class="pl-title">${V.esc(p.name)}</div>
-                <div class="pl-url">${V.esc(maskedUrl(p.url))}${p.type === 'xtream' ? ' · Xtream' : ''}${p.enabled ? '' : ' · nonaktif'}</div>
+                ${hiddenUrlLine(p)}
               </div>
               <span class="pl-status">${statusLabel(p)}</span>
             </div>
@@ -59,18 +59,19 @@ const PlaylistsView = (() => {
               <span class="dim">${p.lastRefresh ? 'Diperbarui ' + U.fmtDate(new Date(p.lastRefresh)) : 'Belum dimuat'}</span>
             </div>
             ${p.type === 'xtream' && p.account ? `<div class="pl-account ${p.account.exp && p.account.exp - Date.now() < 7 * 86400000 ? 'is-warn' : ''}">${V.esc(accountLine(p.account))}</div>` : ''}
-            ${p.warning ? `<div class="pl-warning">${V.esc(p.warning)}</div>` : ''}
-            ${p.error ? `<div class="pl-error">${V.esc(p.error)}</div>` : ''}
+            ${p.warning ? `<div class="pl-warning">${V.esc(U.redact(p.warning))}</div>` : ''}
+            ${p.error ? `<div class="pl-error">${V.esc(U.redact(p.error))}</div>` : ''}
             <div class="pl-actions">
               <button class="btn btn-sm" data-focusable="true" data-act="pl-toggle" data-id="${V.esc(p.id)}">${p.enabled ? 'Nonaktifkan' : 'Aktifkan'}</button>
               <button class="btn btn-sm" data-focusable="true" data-act="pl-refresh" data-id="${V.esc(p.id)}">Refresh</button>
               ${p.type === 'xtream' ? `<button class="btn btn-sm" data-focusable="true" data-act="pl-format" data-id="${V.esc(p.id)}">Live: ${V.esc((p.xtream && p.xtream.format) || 'm3u8')}</button>` : ''}
               <button class="btn btn-sm" data-focusable="true" data-act="pl-rename" data-id="${V.esc(p.id)}">Ubah nama</button>
+              ${p.type !== 'xtream' ? `<button class="btn btn-sm" data-focusable="true" data-act="pl-url" data-id="${V.esc(p.id)}">Ganti URL</button>` : ''}
               <button class="btn btn-sm btn-danger" data-focusable="true" data-act="pl-delete" data-id="${V.esc(p.id)}">Hapus</button>
             </div>
           </div>`).join('')}
       </div>
-      <p class="hint">URL playlist bisa berisi token langganan. Data disimpan hanya di TV ini dan tidak dikirim ke mana pun.</p>`}
+      <p class="hint">URL disamarkan setelah playlist ditambahkan supaya token langganan tidak terlihat. Data disimpan hanya di TV ini.</p>`}
     `);
 
     root.onclick = onClick;
@@ -120,6 +121,20 @@ const PlaylistsView = (() => {
       });
       return;
     }
+    if (name === 'pl-url') {
+      UI.prompt({
+        title: 'Ganti URL playlist',
+        label: 'URL M3U / M3U8 baru',
+        placeholder: 'http://server:8080/get.php?username=…&type=m3u',
+        hint: 'URL lama disembunyikan demi keamanan · kosongkan untuk batal',
+      }).then(value => {
+        if (value == null || !value.trim()) return;
+        if (!U.isHttp(value.trim())) { UI.toast('URL harus diawali http:// atau https://', { type: 'error' }); return; }
+        Playlists.update(id, { url: value.trim() });
+        refresh(root, id);
+      });
+      return;
+    }
     if (name === 'pl-rename') {
       const item = Playlists.get(id);
       UI.prompt({ title: 'Ubah nama', label: 'Nama playlist', value: item.name }).then(value => {
@@ -165,7 +180,7 @@ const PlaylistsView = (() => {
   async function m3uFlow(root) {
     const name = await UI.prompt({
       title: 'Tambah playlist',
-      subtitle: 'Langkah 1 dari 2',
+      subtitle: 'Langkah 1 dari 3',
       label: 'Nama playlist',
       placeholder: 'contoh: Provider Utama',
       hint: 'Tekan BAWAH untuk masuk ke kolom · Simpan untuk konfirmasi',
@@ -173,7 +188,7 @@ const PlaylistsView = (() => {
     if (name == null) return;
     const url = await UI.prompt({
       title: 'Tambah playlist',
-      subtitle: 'Langkah 2 dari 2',
+      subtitle: 'Langkah 2 dari 3',
       label: 'URL M3U / M3U8',
       placeholder: 'http://server:8080/get.php?username=…&type=m3u',
       hint: 'Tempel URL lengkap · BAWAH masuk ke kolom · OK di Simpan',
@@ -192,6 +207,16 @@ const PlaylistsView = (() => {
       if (useXtream) { await finishXtream(root, name, detected); return; }
     }
 
+    // Banyak playlist tidak menyertakan x-tvg-url, jadi tawarkan link EPG di sini.
+    const epgInput = await UI.prompt({
+      title: 'Link program guide (EPG)',
+      subtitle: 'Langkah 3 dari 3 · opsional',
+      label: 'URL XMLTV',
+      placeholder: 'http://server/epg.xml — boleh dikosongkan',
+      hint: 'Kosongkan lalu pilih Simpan kalau tidak ada · bisa ditambah kapan saja',
+    });
+    const epgUrl = epgInput && epgInput.trim() && U.isHttp(epgInput.trim()) ? epgInput.trim() : '';
+
     const close = UI.busy('Mengunduh dan memproses playlist…');
     try {
       const res = await Playlists.addAndFetch({ name: name || 'Playlist', url: url.trim() });
@@ -201,13 +226,29 @@ const PlaylistsView = (() => {
       if (res.ok) {
         UI.toast(`${res.item.name}: ${res.item.channelCount} channel dimuat`);
         App.refreshLibrary();
+        if (epgUrl) attachEpg(res.item.name, epgUrl);
       } else {
-        UI.toast(`Gagal: ${res.error}`, { type: 'error', ms: 5000 });
+        UI.toast(`Gagal: ${U.redact(res.error)}`, { type: 'error', ms: 5000 });
       }
     } catch (e) {
       close();
       render(root);
-      UI.toast(`Gagal: ${e.message}`, { type: 'error', ms: 5000 });
+      UI.toast(`Gagal: ${U.redact(e.message)}`, { type: 'error', ms: 5000 });
+    }
+  }
+
+  /** Tambahkan sumber EPG sekali saja, lalu unduh di latar belakang. */
+  function attachEpg(name, url) {
+    try {
+      if (EPG.sources().some(s => s.url === url)) return;
+      const src = EPG.addSource({ name: `${name} · EPG`, url });
+      if (!src) return;
+      UI.toast('Link EPG ditambahkan, mengunduh di latar belakang…');
+      EPG.refreshSource(src.id).catch(e => {
+        console.warn('[EPG] gagal unduh:', e && e.message);
+      });
+    } catch (e) {
+      UI.toast('EPG: ' + U.redact(e.message), { type: 'error' });
     }
   }
 
@@ -239,12 +280,12 @@ const PlaylistsView = (() => {
         UI.toast(`${res.item.name}: ${res.item.channelCount} item dimuat`);
         App.refreshLibrary();
       } else {
-        UI.toast(`Gagal: ${res.error}`, { type: 'error', ms: 6000 });
+        UI.toast(`Gagal: ${U.redact(res.error)}`, { type: 'error', ms: 6000 });
       }
     } catch (e) {
       close();
       render(root);
-      UI.toast(`Gagal: ${e.message}`, { type: 'error', ms: 6000 });
+      UI.toast(`Gagal: ${U.redact(e.message)}`, { type: 'error', ms: 6000 });
     }
   }
 
@@ -260,7 +301,7 @@ const PlaylistsView = (() => {
     } catch (e) {
       close();
       render(root);
-      UI.toast(`Gagal: ${e.message}`, { type: 'error', ms: 5000 });
+      UI.toast(`Gagal: ${U.redact(e.message)}`, { type: 'error', ms: 5000 });
     }
   }
 

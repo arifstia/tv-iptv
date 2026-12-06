@@ -54,6 +54,8 @@ const App = (() => {
     els.splash = $('splash');
 
     document.body.classList.toggle('reduce-motion', !!Store.state.settings.reduceMotion);
+    Theme.init();
+    I18n.setLang(Store.state.settings.lang);
     buildViews();
     buildSidebar();
     updateClock();
@@ -116,15 +118,19 @@ const App = (() => {
           updateSidebarCounts();
           renderSidebarActive();
           scheduleRefresh();
+          Reminder.start();
           const startup = Store.state.settings.startup;
           if (startup === 'live') go('live', {}, { push: false });
           if (startup === 'last') playLastChannel();
-          Playlists.autoRefreshIfNeeded();
-          if (typeof EPG.autoRefreshIfNeeded === 'function') EPG.autoRefreshIfNeeded();
+          // Refresh jaringan ditunda: jangan berebut CPU dengan layar pertama.
+          laterTask(() => Playlists.autoRefreshIfNeeded(), 12000);
+          laterTask(() => {
+            if (typeof EPG.autoRefreshIfNeeded === 'function') EPG.autoRefreshIfNeeded();
+          }, 20000);
         })
         .catch(err => {
           console.error('[App] gagal memuat channel:', err);
-          UI.toast('Gagal memuat playlist: ' + (err && err.message ? err.message : 'kesalahan tidak diketahui'),
+          UI.toast('Gagal memuat playlist: ' + U.redact(err && err.message ? err.message : 'kesalahan tidak diketahui'),
             { type: 'error', ms: 5000 });
           hideSplash();
         });
@@ -132,6 +138,15 @@ const App = (() => {
 
     // Splash tidak boleh menunggu unduhan jaringan.
     setTimeout(hideSplash, 700);
+  }
+
+  /** Kerja latar (refresh playlist/EPG) setelah layar pertama tenang. */
+  function laterTask(fn, delay = 8000) {
+    const run = () => { try { fn(); } catch (e) { console.warn('[App] tugas latar:', e && e.message); } };
+    setTimeout(() => {
+      if (typeof requestIdleCallback === 'function') requestIdleCallback(run, { timeout: 4000 });
+      else run();
+    }, delay);
   }
 
   function hideSplash() {

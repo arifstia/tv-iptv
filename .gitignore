@@ -3,3 +3,4 @@ dist/
 legacy/
 tools/certs/
 *.wgt
+.test/

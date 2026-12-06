@@ -51,6 +51,7 @@ const V = (() => {
     news: '<rect x="3" y="5" width="18" height="14" rx="2.4"/><path d="M7 9h6M7 12.6h6M7 16.2h4"/><rect x="15" y="9" width="3" height="3.4" rx=".8"/>',
     music: '<circle cx="7" cy="17" r="2.8"/><circle cx="18" cy="15" r="2.8"/><path d="M9.8 17V7.2l11.2-2.4V15"/>',
     globe: '<circle cx="12" cy="12" r="8.6"/><path d="M3.4 12h17.2M12 3.4c2.4 2.3 3.6 5.2 3.6 8.6S14.4 18.3 12 20.6c-2.4-2.3-3.6-5.2-3.6-8.6S9.6 5.7 12 3.4z"/>',
+    lock: '<rect x="4.4" y="10.4" width="15.2" height="10.4" rx="2.6"/><path d="M8.2 10.4V7.6a3.8 3.8 0 0 1 7.6 0v2.8"/>',
   };
 
   // Ikon kategori dipilih dari namanya, jadi grup hasil playlist ikut "berkarakter".
@@ -68,7 +69,10 @@ const V = (() => {
     for (const [re, key] of GROUP_ICONS) if (re.test(text)) return key;
     return 'grid';
   }
-  const EMPTY_ICONS = { '📺': 'tv', '🗓': 'calendar', '📋': 'list', '🔗': 'link', '⌕': 'search', '★': 'star', '🎬': 'movie' };
+  const EMPTY_ICONS = {
+    '📺': 'tv', '🗓': 'calendar', '📋': 'list', '🔗': 'link', '⌕': 'search',
+    '★': 'star', '🎬': 'movie', '🗂': 'grid', '📡': 'live',
+  };
 
   /** Ikon garis 24×24. `name` bisa nama ikon atau emoji lama (dipetakan). */
   function icon(name, cls = '') {
@@ -135,7 +139,7 @@ const V = (() => {
           <span class="ch-top">
             ${ch.chno ? `<span class="ch-no">${ch.chno}</span>` : ''}
             <span class="ch-name">${esc(ch.title)}</span>
-            ${locked ? `<span class="ch-lock">${icon('close')}</span>` : ''}
+            ${locked ? `<span class="ch-lock">${icon('lock')}</span>` : ''}
             ${fav ? `<span class="ch-fav">${icon('star')}</span>` : ''}
           </span>
           <span class="ch-sub">${esc(ch.group)}${ch.dup ? ' · <span class="dup">duplikat</span>' : ''}</span>

@@ -42,6 +42,8 @@ const Player = (() => {
   let userPicked = false;
   let subTimer = null;
   let lastTuning = [];
+  let clockTimer = null;
+  let infoTimer = null;
 
   // ------------------------------------------------------------- profil buffer
   // play/resume dalam detik; 0 = pakai bawaan TV (±10 dtk). Minimum aman ±4 dtk.
@@ -203,6 +205,31 @@ const Player = (() => {
         catch (e) { console.warn('[Player] gagal pilih trek:', type, index, e && e.message); return false; }
       },
       setSubtitles(on) { try { av.setSilentSubtitle(!on); } catch (e) { /* ignore */ } },
+      streamInfo() {
+        const out = { backend: 'AVPlay', width: '', height: '', fps: '', bitrate: '', buffer: '', dropped: '', codec: '' };
+        try {
+          const all = av.getCurrentStreamInfo() || [];
+          const video = all.find(t => t && t.type === 'VIDEO');
+          if (video) {
+            const extra = video.extra_info;
+            out.width = kv(extra, 'width');
+            out.height = kv(extra, 'height');
+            out.fps = kv(extra, 'framerate') || kv(extra, 'frame_rate') || kv(extra, 'fps');
+            out.bitrate = kv(extra, 'bitrate');
+            out.codec = kv(extra, 'fourCC') || kv(extra, 'codec');
+          }
+          // Sebagian model TV menyediakan rentang buffer; kalau tidak ada, biarkan kosong.
+          if (typeof av.getBufferedTimeRange === 'function') {
+            const range = av.getBufferedTimeRange();
+            if (range) {
+              const end = Number(range.end != null ? range.end : range.endTime);
+              const cur = Number(av.getCurrentTime ? av.getCurrentTime() : 0) / 1000;
+              if (isFinite(end)) out.buffer = Math.max(0, end - cur).toFixed(1);
+            }
+          }
+        } catch (e) { /* info hanya pelengkap */ }
+        return out;
+      },
       on(fn, cb) { listener['on' + fn] = cb; },
     };
   }
@@ -210,6 +237,8 @@ const Player = (() => {
   function Html5Backend() {
     let video = null;
     let listener = {};
+    let lastQuality = null;
+    let lastQualityAt = 0;
     return {
       name: 'HTML5',
       open(url) {
@@ -245,6 +274,34 @@ const Player = (() => {
       tracks: () => ({ supported: false, audio: [], text: [], currentAudio: -1 }),
       selectTrack: () => false,
       setSubtitles() { /* tidak ada trek teks di mode browser */ },
+      streamInfo() {
+        const out = { backend: 'HTML5', width: '', height: '', fps: '', bitrate: '', buffer: '', dropped: '', codec: '' };
+        if (!video) return out;
+        out.width = video.videoWidth || '';
+        out.height = video.videoHeight || '';
+        try {
+          if (typeof video.getVideoPlaybackQuality === 'function') {
+            const q = video.getVideoPlaybackQuality();
+            out.dropped = q.droppedVideoFrames;
+            const now = performance.now();
+            if (lastQuality && now - lastQualityAt > 500) {
+              const frames = q.totalVideoFrames - lastQuality.totalVideoFrames;
+              const seconds = (now - lastQualityAt) / 1000;
+              if (frames >= 0 && seconds > 0) out.fps = Math.round(frames / seconds);
+            }
+            lastQuality = q;
+            lastQualityAt = now;
+          }
+          const b = video.buffered;
+          const t = video.currentTime;
+          let ahead = 0;
+          for (let i = 0; i < b.length; i++) {
+            if (b.start(i) <= t + 0.3 && b.end(i) >= t) ahead = Math.max(ahead, b.end(i) - t);
+          }
+          if (ahead > 0) out.buffer = ahead.toFixed(1);
+        } catch (e) { /* ignore */ }
+        return out;
+      },
       on(fn, cb) { listener['on' + fn] = cb; },
     };
   }
@@ -269,6 +326,8 @@ const Player = (() => {
     REFS.next = $('#pi-next');
     REFS.bar = $('#pi-progress-bar');
     REFS.clock = $('#pi-clock');
+    REFS.topClock = $('#player-clock');
+    REFS.streamInfo = $('#stream-info');
     REFS.quality = $('#pi-quality');
     REFS.zap = $('#zap-overlay');
     REFS.zapList = $('#zap-list');
@@ -309,6 +368,7 @@ const Player = (() => {
       if (!ok) return;
     }
     current = channel;
+    updateClock();
     list = Array.isArray(contextList) && contextList.length ? contextList : [channel];
     listIndex = list.findIndex(c => c.key === channel.key);
     retryCount = 0;
@@ -420,6 +480,7 @@ const Player = (() => {
     closeZap();
     hideSubtitle();
     hideError(true);
+    toggleStreamInfo(false);
     setOverlay(false);
     App.exitPlayer();
     current = null;
@@ -548,7 +609,7 @@ const Player = (() => {
       REFS.bar.style.width = '0%';
       REFS.next.textContent = '';
     }
-    REFS.clock.textContent = U.fmtTime(new Date());
+    updateClock();
     REFS.quality.textContent = backend ? backend.name : '';
   }
 
@@ -1071,7 +1132,9 @@ const Player = (() => {
     if (action === 'FF') { if (backend) backend.seek(backend.time() + 30); scheduleOverlayHide(); return true; }
     if (action === 'REW') { if (backend) backend.seek(backend.time() - 30); scheduleOverlayHide(); return true; }
 
-    // Tombol pintas: INFO = panel info, GUIDE/hijau = jadwal, CAPTION/kuning = audio & teks.
+    // Tombol pintas: INFO = panel info, GUIDE/hijau = jadwal, CAPTION/kuning = audio & teks,
+    // BIRU = kartu info stream.
+    if (action === 'BLUE') { toggleStreamInfo(); return true; }
     if (action === 'INFO') { if (!zapOpen && !epgOpen && !trkOpen) toggleOverlay(); return true; }
     if (action === 'GUIDE' || action === 'GREEN') { if (epgOpen) closeEpg(); else openEpg(); return true; }
     if (action === 'CAPTION' || action === 'YELLOW') { if (trkOpen) closeTracks(); else openTracks(); return true; }
@@ -1093,9 +1156,14 @@ const Player = (() => {
       return false;
     }
 
-    // Tombol overlay: kiri/kanan pindah tombol, OK menekan, atas buka daftar.
-    if (overlayOn && Focus.getScope() === REFS.controls) {
+    // Panel kontrol tampil: panah hanya menggerakkan fokus antar tombol.
+    // Jangan pernah ganti channel dari kiri/kanan — itu bikin salah pencet.
+    if (overlayOn) {
+      if (action === 'LEFT' || action === 'RIGHT' || action === 'UP' || action === 'DOWN') {
+        scheduleOverlayHide();          // jangan sembunyi saat sedang dipakai
+      }
       if (action === 'ENTER') { Focus.activate(); return true; }
+      if (action === 'LEFT' || action === 'RIGHT') { Focus.move(action); return true; }
       if (action === 'UP') { openZap(); return true; }
       if (action === 'DOWN') { setOverlay(false); return true; }
       return false;
@@ -1104,13 +1172,13 @@ const Player = (() => {
     if (action === 'ENTER') { setOverlay(true); return true; }
     if (action === 'UP' || action === 'DOWN') { openZap(); return true; }
     if (action === 'LEFT' || action === 'RIGHT') {
-      const dir = action === 'LEFT' ? -1 : 1;
+      // Live: kiri/kanan sengaja tidak mengganti channel (pakai CH+/− atau daftar).
+      // Film/series: tetap berfungsi sebagai mundur/maju 10 detik.
       if (current && current.kind !== 'live' && backend && backend.duration() > 0) {
+        const dir = action === 'LEFT' ? -1 : 1;
         backend.seek(U.clamp(backend.time() + dir * 10, 0, backend.duration() - 2));
         toast(dir > 0 ? 'Maju 10 detik' : 'Mundur 10 detik');
         scheduleOverlayHide();
-      } else {
-        zap(dir);
       }
       return true;
     }
@@ -1154,6 +1222,7 @@ const Player = (() => {
     else if (name === 'tracks') openTracks();
     else if (name === 'retry') { hideError(); retryCount = 0; startPlayback(); }
     else if (name === 'close') close();
+    else if (name === 'info') toggleStreamInfo();
     else if (name === 'aspect') {
       const order = ['fit', 'fill', '16:9'];
       const next = order[(order.indexOf(Store.state.settings.aspect) + 1) % order.length];
@@ -1162,6 +1231,56 @@ const Player = (() => {
       toast(`Rasio: ${next}`);
     }
     scheduleOverlayHide();
+  }
+
+  /** Kartu info stream: independen dari overlay, update tiap detik. */
+  function toggleStreamInfo(force) {
+    if (!REFS.streamInfo) return;
+    const show = force == null ? REFS.streamInfo.classList.contains('hidden') : !!force;
+    REFS.streamInfo.classList.toggle('hidden', !show);
+    REFS.streamInfo.setAttribute('aria-hidden', show ? 'false' : 'true');
+    clearInterval(infoTimer);
+    infoTimer = null;
+    if (show) {
+      renderStreamInfo();
+      infoTimer = setInterval(renderStreamInfo, 1000);
+    }
+  }
+
+  function fmtBitrate(value) {
+    const n = Number(value);
+    if (!isFinite(n) || n <= 0) return value && !/^\d+$/.test(String(value)) ? String(value) : '';
+    if (n >= 1000000) return `${(n / 1000000).toFixed(1)} Mbps`;
+    if (n >= 1000) return `${Math.round(n / 1000)} kbps`;
+    return `${Math.round(n)} bps`;
+  }
+
+  function fmtCodec(value) {
+    const key = String(value || '').toLowerCase();
+    const map = {
+      avc1: 'H.264', avc3: 'H.264', h264: 'H.264',
+      hvc1: 'H.265', hev1: 'H.265', h265: 'H.265',
+      vp09: 'VP9', vp9: 'VP9', av01: 'AV1', av1: 'AV1', mpeg2: 'MPEG-2',
+    };
+    return map[key] || String(value || '');
+  }
+
+  function renderStreamInfo() {
+    if (!REFS.streamInfo || REFS.streamInfo.classList.contains('hidden')) return;
+    const info = backend && typeof backend.streamInfo === 'function'
+      ? backend.streamInfo()
+      : { backend: backend ? backend.name : '—' };
+    const put = (id, value) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = value || '—';
+    };
+    put('si-backend', info.backend || (backend ? backend.name : ''));
+    put('si-res', info.width && info.height ? `${info.width}×${info.height}` : '');
+    put('si-codec', fmtCodec(info.codec));
+    put('si-bitrate', fmtBitrate(info.bitrate));
+    put('si-fps', info.fps ? `${Math.round(Number(info.fps))} fps` : '');
+    put('si-buffer', info.buffer ? `${info.buffer} s` : '');
+    put('si-drop', info.dropped !== '' && info.dropped != null ? String(info.dropped) : '');
   }
 
   function toggleFavorite() {
@@ -1190,10 +1309,24 @@ const Player = (() => {
   const getCurrent = () => current;
   const setList = next => { list = Array.isArray(next) ? next : list; };
 
+  function updateClock() {
+    const text = U.fmtHourMinute();
+    if (REFS.clock) REFS.clock.textContent = text;
+    if (REFS.topClock) REFS.topClock.textContent = text;
+  }
+
+  /**
+   * Selaraskan pergantian menit: timer hanya bangun sekali per menit,
+   * bukan tiap detik. Hemat CPU TV dan jam tidak pernah telat.
+   */
   function startClock() {
-    setInterval(() => {
-      if (active && REFS.clock) REFS.clock.textContent = U.fmtTime(new Date());
-    }, 30000);
+    updateClock();
+    const tick = () => {
+      updateClock();
+      clockTimer = setTimeout(tick, 60000 - (Date.now() % 60000) + 60);
+    };
+    clearTimeout(clockTimer);
+    clockTimer = setTimeout(tick, 60000 - (Date.now() % 60000) + 60);
   }
 
   return {
