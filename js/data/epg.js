@@ -230,6 +230,8 @@ const EPG = (() => {
   function remap(channels) {
     mapping.clear();
     for (const ch of channels) {
+      // Film/series tidak punya EPG; melewatkannya menghemat banyak waktu pada playlist besar.
+      if (ch.kind && ch.kind !== 'live') continue;
       const match = mapChannel(ch);
       if (match) mapping.set(ch.key, match);
     }

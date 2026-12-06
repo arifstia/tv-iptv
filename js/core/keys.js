@@ -12,6 +12,13 @@ const Keys = (() => {
     447: 'VOL_UP', 448: 'VOL_DOWN', 449: 'MUTE',
     33: 'PG_UP', 34: 'PG_DOWN',
     36: 'HOME', 35: 'END',
+    403: 'RED', 404: 'GREEN', 405: 'YELLOW', 406: 'BLUE',
+    457: 'INFO', 458: 'GUIDE', 10221: 'CAPTION',
+  };
+  // Nama tombol Tizen (ev.key) untuk remote yang tidak mengirim keyCode di atas.
+  const KEY_NAMES = {
+    ColorF0Red: 'RED', ColorF1Green: 'GREEN', ColorF2Yellow: 'YELLOW', ColorF3Blue: 'BLUE',
+    Info: 'INFO', Guide: 'GUIDE', Caption: 'CAPTION',
   };
   for (let d = 0; d <= 9; d++) CODES[48 + d] = `DIGIT_${d}`;
 
@@ -21,6 +28,7 @@ const Keys = (() => {
     'ChannelUp', 'ChannelDown', 'VolumeUp', 'VolumeDown', 'VolumeMute',
     'Info', 'Guide', 'ColorF0Red', 'ColorF1Green', 'ColorF2Yellow', 'ColorF3Blue',
     'Search', 'Tools', 'Menu', 'Exit', 'Caption', 'PictureSize',
+    '0', '1', '2', '3', '4', '5', '6', '7', '8', '9',
   ];
 
   const handlers = [];
@@ -47,6 +55,7 @@ const Keys = (() => {
     if (ev.key === 'ArrowUp') return 'UP';
     if (ev.key === 'ArrowDown') return 'DOWN';
     if (/^[0-9]$/.test(ev.key || '')) return `DIGIT_${ev.key}`;
+    if (KEY_NAMES[ev.key]) return KEY_NAMES[ev.key];
     if (ev.keyCode === 10009) return 'BACK';
     return CODES[ev.keyCode] || null;
   }

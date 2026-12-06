@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=1920, initial-scale=1, maximum-scale=1, user-scalable=no">
   <title>TV IPTV — Samsung Tizen</title>
   <link rel="stylesheet" href="css/app.css">
+  <!-- WAJIB di Tizen: tanpa ini webapis.avplay tidak ada dan video tidak tampil -->
+  <script src="$WEBAPIS/webapis/webapis.js"></script>
 </head>
 <body>
   <div id="splash" class="splash">
@@ -66,6 +68,8 @@
       <object id="avplayer" type="application/avplayer" class="player-av-object"></object>
     </div>
 
+    <div id="subtitle-layer" class="subtitle-layer sub-md" aria-live="off"></div>
+
     <div id="player-loading" class="player-loading hidden">
       <div class="spinner"></div>
       <div class="loading-text">Memuat siaran…</div>
@@ -92,6 +96,9 @@
       </div>
       <div id="zap-list" class="zap-list"></div>
     </div>
+
+    <aside id="epg-panel" class="side-panel hidden" aria-label="Jadwal siaran"></aside>
+    <aside id="track-panel" class="side-panel hidden" aria-label="Audio dan subtitle"></aside>
 
     <div id="player-info" class="player-info">
       <div class="pi-progress"><div id="pi-progress-bar" class="pi-progress-bar"></div></div>
@@ -129,6 +136,12 @@
       <button class="pc-btn" data-focusable="true" data-player-action="list">
         <span class="pc-ico">☰</span><span class="pc-label">Daftar</span>
       </button>
+      <button class="pc-btn" data-focusable="true" data-player-action="epg">
+        <span class="pc-ico">🗓</span><span class="pc-label">Jadwal</span>
+      </button>
+      <button class="pc-btn" data-focusable="true" data-player-action="tracks">
+        <span class="pc-ico">🎧</span><span class="pc-label">Audio/Teks</span>
+      </button>
       <button class="pc-btn" data-focusable="true" data-player-action="aspect">
         <span class="pc-ico">⛶</span><span class="pc-label">Rasio</span>
       </button>
@@ -138,6 +151,12 @@
     </div>
 
     <div id="volume-indicator" class="volume-indicator"></div>
+  </div>
+
+  <!-- Input nomor channel (remote 0–9); di luar #player agar tampil di layar mana pun -->
+  <div id="chno-entry" class="chno-entry hidden" aria-live="polite">
+    <div class="chno-num"></div>
+    <div class="chno-name"></div>
   </div>
 
   <script src="js/core/util.js"></script>
@@ -151,6 +170,7 @@
   <script src="js/data/net.js"></script>
   <script src="js/data/m3u.js"></script>
   <script src="js/data/xmltv.js"></script>
+  <script src="js/data/xtream.js"></script>
   <script src="js/data/playlists.js"></script>
   <script src="js/data/epg.js"></script>
   <script src="js/data/library.js"></script>

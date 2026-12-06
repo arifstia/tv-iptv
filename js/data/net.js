@@ -55,6 +55,14 @@ const Net = (() => {
   const text = (url, opts) => request(url, { ...opts, responseType: 'text' })
     .then(r => ({ ...r, text: typeof r.data === 'string' ? r.data : '' }));
 
+  /** GET lalu parse JSON; pesan error jelas bila server membalas HTML/teks. */
+  const json = (url, opts) => request(url, { ...opts, responseType: 'text' }).then(r => {
+    const raw = typeof r.data === 'string' ? r.data.replace(/^\uFEFF/, '').trim() : '';
+    if (!raw) return null;
+    try { return JSON.parse(raw); }
+    catch (e) { throw new Error('Respons server bukan JSON — periksa alamat server dan port'); }
+  });
+
   async function probe(url, timeout = 15000) {
     const started = Date.now();
     const res = await text(url, { timeout });
@@ -66,6 +74,6 @@ const Net = (() => {
     active.clear();
   }
 
-  return { request, text, probe, abortAll };
+  return { request, text, json, probe, abortAll };
 })();
 window.Net = Net;

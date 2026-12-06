@@ -34,6 +34,11 @@ const SettingsView = (() => {
         ${section('Pemutaran', [
           row('toggle-reconnect', 'Sambung ulang otomatis', 'Coba lagi saat stream terputus', onOff(s.autoReconnect)),
           row('retry-count', 'Jumlah percobaan ulang', 'Sebelum menampilkan error', `${s.retryCount}×`),
+          row('buffer-profile', 'Profil buffering', 'Cepat mulai atau stabil di koneksi lemah', V.esc(profileLabel(s.bufferProfile))),
+          row('start-quality', 'Kualitas awal', 'Untuk stream adaptif (HLS)', V.esc(qualityLabel(s.startQuality))),
+          row('audio-lang', 'Bahasa audio utama', 'Dipilih otomatis bila tersedia', V.esc(s.audioLang ? Player.langName(s.audioLang) : 'Otomatis')),
+          row('sub-lang', 'Subtitle otomatis', 'Dipakai bila stream punya subtitle', V.esc(subLabel(s.subLang))),
+          row('sub-size', 'Ukuran subtitle', 'Teks subtitle di layar', V.esc({ sm: 'Kecil', md: 'Sedang', lg: 'Besar' }[s.subSize] || 'Sedang')),
           row('aspect', 'Rasio layar', 'Cara video mengisi layar', V.esc(s.aspect === 'fit' ? 'Fit (letterbox)' : s.aspect === 'fill' ? 'Penuh (crop)' : s.aspect)),
         ])}
 
@@ -73,7 +78,7 @@ const SettingsView = (() => {
 
         ${section('Tentang', [
           row('about', 'TV IPTV', 'Versi 1.0.0 · Samsung Tizen', ''),
-        ], `Pemutar: ${Player.backendName()} · ${screen.width}×${screen.height}`)}
+        ], `Pemutar: ${Player.backendName()} · ${screen.width}×${screen.height}${Player.lastTuning().length ? ' · Tuning aktif: ' + Player.lastTuning().join(', ') : ''}`)}
       </div>`);
 
     root.onclick = onClick;
@@ -87,6 +92,15 @@ const SettingsView = (() => {
       if (el) el.textContent = est.quota ? `${U.bytesLabel(est.usage || 0)} / ${U.bytesLabel(est.quota)}` : '—';
     }).catch(() => {});
   }
+
+  const profileLabel = key => (Player.BUFFER_PROFILES[key] || Player.BUFFER_PROFILES.normal).label;
+  const qualityLabel = key => (Player.QUALITIES[key] || Player.QUALITIES.average).label;
+  function subLabel(value) {
+    if (!value || value === 'off') return 'Mati';
+    if (value === 'on') return 'Trek pertama';
+    return Player.langName(value) || value;
+  }
+  const langItems = (extra = []) => [...extra, ...Player.LANGS.map(l => ({ label: l[1], value: l[0] }))];
 
   function startupLabel(value) {
     return value === 'last' ? 'Channel terakhir' : value === 'live' ? 'Live TV' : 'Home';
@@ -116,6 +130,50 @@ const SettingsView = (() => {
           title: 'Jumlah percobaan ulang',
           items: [0, 1, 2, 3, 5].map(n => ({ label: `${n} kali`, value: n, note: n === 0 ? 'Langsung tampilkan error' : '' })),
         }).then(v => { if (v != null) { Store.patchSettings({ retryCount: v }); rerender(act); } });
+        break;
+      case 'buffer-profile':
+        UI.choice({
+          title: 'Profil buffering',
+          subtitle: 'Berlaku untuk channel yang dibuka berikutnya',
+          items: Object.keys(Player.BUFFER_PROFILES).map(k => ({
+            label: Player.BUFFER_PROFILES[k].label, value: k, note: Player.BUFFER_PROFILES[k].note,
+          })),
+        }).then(v => { if (v != null) { Store.patchSettings({ bufferProfile: v }); rerender(act); } });
+        break;
+      case 'start-quality':
+        UI.choice({
+          title: 'Kualitas awal',
+          subtitle: 'Hanya berpengaruh pada stream adaptif (HLS/DASH)',
+          items: Object.keys(Player.QUALITIES).map(k => ({
+            label: Player.QUALITIES[k].label, value: k, note: Player.QUALITIES[k].note,
+          })),
+        }).then(v => { if (v != null) { Store.patchSettings({ startQuality: v }); rerender(act); } });
+        break;
+      case 'audio-lang':
+        UI.choice({
+          title: 'Bahasa audio utama',
+          items: langItems([{ label: 'Otomatis', value: '', note: 'Ikuti pilihan bawaan stream' }]),
+        }).then(v => { if (v != null) { Store.patchSettings({ audioLang: v }); rerender(act); } });
+        break;
+      case 'sub-lang':
+        UI.choice({
+          title: 'Subtitle otomatis',
+          items: langItems([
+            { label: 'Mati', value: 'off' },
+            { label: 'Trek pertama', value: 'on', note: 'Subtitle pertama yang ada di stream' },
+          ]),
+        }).then(v => { if (v != null) { Store.patchSettings({ subLang: v }); rerender(act); } });
+        break;
+      case 'sub-size':
+        UI.choice({
+          title: 'Ukuran subtitle',
+          items: [{ label: 'Kecil', value: 'sm' }, { label: 'Sedang', value: 'md' }, { label: 'Besar', value: 'lg' }],
+        }).then(v => {
+          if (v == null) return;
+          Store.patchSettings({ subSize: v });
+          Player.applySubtitleStyle();
+          rerender(act);
+        });
         break;
       case 'aspect':
         UI.choice({

@@ -1,5 +1,5 @@
 /**
- * playlists.js (view) — kelola banyak playlist M3U.
+ * playlists.js (view) — kelola banyak playlist (M3U dan Xtream Codes).
  */
 const PlaylistsView = (() => {
   function maskedUrl(url) {
@@ -7,6 +7,19 @@ const PlaylistsView = (() => {
       const u = new URL(url);
       return `${u.hostname}${u.port ? ':' + u.port : ''}`;
     } catch (e) { return '—'; }
+  }
+
+  function accountLine(acc) {
+    if (!acc) return '';
+    const parts = [acc.status || 'Active'];
+    if (acc.exp) {
+      const days = Math.ceil((acc.exp - Date.now()) / 86400000);
+      parts.push(days > 0 ? `berlaku s/d ${U.fmtDate(new Date(acc.exp))} (${days} hari lagi)` : 'sudah berakhir');
+    } else {
+      parts.push('tanpa batas waktu');
+    }
+    if (acc.maxCons) parts.push(`koneksi ${acc.activeCons || 0}/${acc.maxCons}`);
+    return parts.join(' · ');
   }
 
   function render(root) {
@@ -24,7 +37,7 @@ const PlaylistsView = (() => {
       ${!list.length ? V.empty({
         icon: '📋',
         title: 'Belum ada playlist',
-        text: 'Tempel URL M3U/M3U8 dari providermu. Aplikasi ini tidak menyertakan channel bawaan.',
+        text: 'Tempel URL M3U/M3U8 atau masuk dengan akun Xtream Codes dari providermu. Aplikasi ini tidak menyertakan channel bawaan.',
         action: 'pl-add', actionLabel: 'Tambah playlist',
       }) : `
       <div class="pl-list">
@@ -34,7 +47,7 @@ const PlaylistsView = (() => {
               <span class="pl-dot ${p.status === 'ok' ? 'ok' : p.status === 'error' ? 'err' : 'idle'}"></span>
               <div class="pl-title-wrap">
                 <div class="pl-title">${V.esc(p.name)}</div>
-                <div class="pl-url">${V.esc(maskedUrl(p.url))}${p.enabled ? '' : ' · nonaktif'}</div>
+                <div class="pl-url">${V.esc(maskedUrl(p.url))}${p.type === 'xtream' ? ' · Xtream' : ''}${p.enabled ? '' : ' · nonaktif'}</div>
               </div>
               <span class="pl-status">${statusLabel(p)}</span>
             </div>
@@ -45,10 +58,13 @@ const PlaylistsView = (() => {
               ${p.epgUrl ? '<span class="badge badge-info">EPG otomatis</span>' : ''}
               <span class="dim">${p.lastRefresh ? 'Diperbarui ' + U.fmtDate(new Date(p.lastRefresh)) : 'Belum dimuat'}</span>
             </div>
+            ${p.type === 'xtream' && p.account ? `<div class="pl-account ${p.account.exp && p.account.exp - Date.now() < 7 * 86400000 ? 'is-warn' : ''}">${V.esc(accountLine(p.account))}</div>` : ''}
+            ${p.warning ? `<div class="pl-warning">${V.esc(p.warning)}</div>` : ''}
             ${p.error ? `<div class="pl-error">${V.esc(p.error)}</div>` : ''}
             <div class="pl-actions">
               <button class="btn btn-sm" data-focusable="true" data-act="pl-toggle" data-id="${V.esc(p.id)}">${p.enabled ? 'Nonaktifkan' : 'Aktifkan'}</button>
               <button class="btn btn-sm" data-focusable="true" data-act="pl-refresh" data-id="${V.esc(p.id)}">Refresh</button>
+              ${p.type === 'xtream' ? `<button class="btn btn-sm" data-focusable="true" data-act="pl-format" data-id="${V.esc(p.id)}">Live: ${V.esc((p.xtream && p.xtream.format) || 'm3u8')}</button>` : ''}
               <button class="btn btn-sm" data-focusable="true" data-act="pl-rename" data-id="${V.esc(p.id)}">Ubah nama</button>
               <button class="btn btn-sm btn-danger" data-focusable="true" data-act="pl-delete" data-id="${V.esc(p.id)}">Hapus</button>
             </div>
@@ -87,6 +103,23 @@ const PlaylistsView = (() => {
       return;
     }
     if (name === 'pl-refresh') { refresh(root, id); return; }
+    if (name === 'pl-format') {
+      const item = Playlists.get(id);
+      if (!item || !item.xtream) return;
+      UI.choice({
+        title: 'Format stream Live',
+        subtitle: 'Daftar channel akan dimuat ulang setelah diganti',
+        items: [
+          { label: 'm3u8 (HLS)', value: 'm3u8', note: 'Paling kompatibel; mendukung kualitas adaptif' },
+          { label: 'ts (MPEG-TS)', value: 'ts', note: 'Langsung dari server; cocok bila m3u8 sering gagal' },
+        ],
+      }).then(value => {
+        if (value == null || value === item.xtream.format) return;
+        Playlists.update(id, { xtream: { ...item.xtream, format: value } });
+        refresh(root, id);
+      });
+      return;
+    }
     if (name === 'pl-rename') {
       const item = Playlists.get(id);
       UI.prompt({ title: 'Ubah nama', label: 'Nama playlist', value: item.name }).then(value => {
@@ -115,42 +148,104 @@ const PlaylistsView = (() => {
     }
   }
 
-  function addFlow(root) {
-    UI.prompt({
+  async function addFlow(root) {
+    const type = await UI.choice({
+      title: 'Tambah playlist',
+      subtitle: 'Pilih jenis sumber',
+      items: [
+        { label: 'URL M3U / M3U8', value: 'm3u', note: 'Tempel alamat playlist' },
+        { label: 'Xtream Codes API', value: 'xtream', note: 'Server + username + password — Live, Film, dan Series' },
+      ],
+    });
+    if (type == null) return;
+    if (type === 'xtream') await xtreamFlow(root);
+    else await m3uFlow(root);
+  }
+
+  async function m3uFlow(root) {
+    const name = await UI.prompt({
       title: 'Tambah playlist',
       subtitle: 'Langkah 1 dari 2',
       label: 'Nama playlist',
       placeholder: 'contoh: Provider Utama',
       hint: 'Tekan BAWAH untuk masuk ke kolom · Simpan untuk konfirmasi',
-    }).then(name => {
-      if (name == null) return;
-      UI.prompt({
-        title: 'Tambah playlist',
-        subtitle: 'Langkah 2 dari 2',
-        label: 'URL M3U / M3U8',
-        placeholder: 'http://server:8080/get.php?username=…&type=m3u',
-        hint: 'Tempel URL lengkap · BAWAH masuk ke kolom · OK di Simpan',
-      }).then(async url => {
-        if (url == null || !url.trim()) return;
-        const close = UI.busy('Mengunduh dan memproses playlist…');
-        try {
-          const res = await Playlists.addAndFetch({ name: name || 'Playlist', url: url.trim() });
-          close();
-          render(root);
-          Focus.focusFirst(root);
-          if (res.ok) {
-            UI.toast(`${res.item.name}: ${res.item.channelCount} channel dimuat`);
-            App.refreshLibrary();
-          } else {
-            UI.toast(`Gagal: ${res.error}`, { type: 'error', ms: 5000 });
-          }
-        } catch (e) {
-          close();
-          render(root);
-          UI.toast(`Gagal: ${e.message}`, { type: 'error', ms: 5000 });
-        }
-      });
     });
+    if (name == null) return;
+    const url = await UI.prompt({
+      title: 'Tambah playlist',
+      subtitle: 'Langkah 2 dari 2',
+      label: 'URL M3U / M3U8',
+      placeholder: 'http://server:8080/get.php?username=…&type=m3u',
+      hint: 'Tempel URL lengkap · BAWAH masuk ke kolom · OK di Simpan',
+    });
+    if (url == null || !url.trim()) return;
+
+    // URL get.php?username=…&password=… berasal dari server Xtream: tawarkan API-nya.
+    const detected = Xtream.parseUrl(url);
+    if (detected) {
+      const useXtream = await UI.confirm({
+        title: 'Akun Xtream terdeteksi',
+        message: 'URL ini berasal dari server Xtream Codes. Pakai Xtream API supaya Live, Film, dan Series tampil lengkap dengan kategori dari server?',
+        okText: 'Pakai Xtream',
+        cancelText: 'Tetap M3U',
+      });
+      if (useXtream) { await finishXtream(root, name, detected); return; }
+    }
+
+    const close = UI.busy('Mengunduh dan memproses playlist…');
+    try {
+      const res = await Playlists.addAndFetch({ name: name || 'Playlist', url: url.trim() });
+      close();
+      render(root);
+      Focus.focusFirst(root);
+      if (res.ok) {
+        UI.toast(`${res.item.name}: ${res.item.channelCount} channel dimuat`);
+        App.refreshLibrary();
+      } else {
+        UI.toast(`Gagal: ${res.error}`, { type: 'error', ms: 5000 });
+      }
+    } catch (e) {
+      close();
+      render(root);
+      UI.toast(`Gagal: ${e.message}`, { type: 'error', ms: 5000 });
+    }
+  }
+
+  async function xtreamFlow(root) {
+    const ask = (step, label, placeholder, hint) => UI.prompt({
+      title: 'Tambah akun Xtream',
+      subtitle: `Langkah ${step} dari 4`,
+      label, placeholder, hint,
+    });
+    const name = await ask(1, 'Nama playlist', 'contoh: Provider Utama', 'Tekan BAWAH untuk masuk ke kolom · Simpan untuk konfirmasi');
+    if (name == null) return;
+    const server = await ask(2, 'Alamat server', 'http://server.com:8080', 'Alamat dasar saja (host dan port), tanpa /get.php');
+    if (server == null || !server.trim()) return;
+    const username = await ask(3, 'Username', '', 'Sesuai akun dari provider');
+    if (username == null || !username.trim()) return;
+    const password = await ask(4, 'Password', '', 'Terlihat saat diketik agar mudah diperiksa');
+    if (password == null || !password.trim()) return;
+    await finishXtream(root, name, { server, username, password });
+  }
+
+  async function finishXtream(root, name, { server, username, password }) {
+    const close = UI.busy('Menghubungi server Xtream dan memuat daftar…');
+    try {
+      const res = await Playlists.addXtream({ name: name || 'Xtream', server, username, password });
+      close();
+      render(root);
+      Focus.focusFirst(root);
+      if (res.ok) {
+        UI.toast(`${res.item.name}: ${res.item.channelCount} item dimuat`);
+        App.refreshLibrary();
+      } else {
+        UI.toast(`Gagal: ${res.error}`, { type: 'error', ms: 6000 });
+      }
+    } catch (e) {
+      close();
+      render(root);
+      UI.toast(`Gagal: ${e.message}`, { type: 'error', ms: 6000 });
+    }
   }
 
   async function refresh(root, id) {

@@ -19,6 +19,7 @@ const Library = (() => {
   const VOD_EXT_RE = /\.(mp4|mkv|avi|mov|m4v|webm|flv)(\?|#|$)/i;
 
   function classify(channel) {
+    if (channel.kindHint) return channel.kindHint;   // Xtream sudah tahu jenisnya
     const vod = channel.isVod || VOD_EXT_RE.test(channel.url || '');
     if (!vod) return 'live';
     if (SERIES_RE.test(channel.group)) return 'series';
@@ -31,13 +32,15 @@ const Library = (() => {
       const res = await Playlists.loadEnabledChannels();
       // Channel tanpa nomor tetap dapat nomor urut supaya daftar & CH+/− konsisten.
       const provided = res.channels.map(ch => Number(ch.chno) || 0);
-      let nextNo = Math.max(0, ...provided) + 1;
-      channels = res.channels.map((ch, i) => ({
-        ...ch,
-        chno: provided[i] > 0 ? provided[i] : nextNo++,
-        kind: classify(ch),
-        locked: isLocked(ch),
-      }));
+      // Jangan pakai Math.max(...array): puluhan ribu argumen bisa memicu RangeError.
+      let nextNo = 1;
+      for (let i = 0; i < provided.length; i++) if (provided[i] >= nextNo) nextNo = provided[i] + 1;
+      // Hanya channel live yang diberi nomor urut; film/series tidak butuh nomor.
+      channels = res.channels.map((ch, i) => {
+        const kind = classify(ch);
+        const chno = provided[i] > 0 ? provided[i] : (kind === 'live' ? nextNo++ : 0);
+        return { ...ch, chno, kind, locked: isLocked(ch) };
+      });
       // Tandai duplikat lintas playlist (tanpa menghapus otomatis).
       const seenUrl = new Map();
       const seenName = new Map();

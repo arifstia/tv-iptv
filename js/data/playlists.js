@@ -1,6 +1,6 @@
 /**
- * playlists.js — kelola banyak playlist M3U: tambah, ubah, hapus, aktif/nonaktif,
- * refresh, validasi, dan cache channel di IndexedDB.
+ * playlists.js — kelola banyak playlist (M3U dan Xtream Codes): tambah, ubah, hapus,
+ * aktif/nonaktif, refresh, validasi, dan cache channel di IndexedDB.
  */
 const Playlists = (() => {
   const listeners = [];
@@ -23,10 +23,12 @@ const Playlists = (() => {
 
   function saveList() { Store.save('playlists'); emit('change'); }
 
-  function add({ name, url }) {
+  function add({ name, url, type = 'm3u', xtream = null }) {
     const clean = normalizeUrl(url);
     const item = {
       id: U.uid('pl'),
+      type: type === 'xtream' ? 'xtream' : 'm3u',
+      ...(type === 'xtream' && xtream ? { xtream } : {}),
       name: (name || '').trim() || hostName(clean) || 'Playlist',
       url: clean,
       enabled: true,
@@ -82,17 +84,26 @@ const Playlists = (() => {
     emit('progress', { id: item.id, status: 'loading' });
 
     try {
-      const res = await Net.text(item.url, { timeout });
-      const text = res.text || '';
-      if (!M3U.isPlaylist(text)) {
-        throw new Error('Isi bukan playlist M3U yang valid');
+      let parsed;
+      if (item.type === 'xtream') {
+        parsed = await Xtream.load(item);
+        item.account = parsed.account;
+        item.warning = parsed.warnings && parsed.warnings.length ? parsed.warnings.join(' · ') : '';
+      } else {
+        const res = await Net.text(item.url, { timeout });
+        const text = res.text || '';
+        if (!M3U.isPlaylist(text)) {
+          throw new Error('Isi bukan playlist M3U yang valid');
+        }
+        parsed = M3U.parse(text, { playlistId: item.id });
+        item.warning = '';
       }
-      const parsed = M3U.parse(text, { playlistId: item.id });
       if (!parsed.channels.length) throw new Error('Playlist tidak berisi channel');
 
       const channels = parsed.channels.map(ch => ({
         ...ch,
-        key: `${item.id}:${U.hash(ch.url + '|' + ch.title)}`,
+        // Xtream punya ID stabil dari server, jadi favorit tetap utuh walau format/URL berubah.
+        key: ch.keyHint ? `${item.id}:${ch.keyHint}` : `${item.id}:${U.hash(ch.url + '|' + ch.title)}`,
         playlistId: item.id,
         playlistName: item.name,
       }));
@@ -182,6 +193,21 @@ const Playlists = (() => {
     return { results };
   }
 
+  /** Tambah akun Xtream Codes (server + username + password) lalu muat isinya. */
+  async function addXtream({ name, server, username, password }) {
+    const user = String(username || '').trim();
+    const pass = String(password || '').trim();
+    if (!user || !pass) throw new Error('Username dan password wajib diisi');
+    const url = Xtream.normalizeServer(server);
+    const item = add({ name, url, type: 'xtream', xtream: { username: user, password: pass, format: 'm3u8' } });
+    try {
+      await fetchChannels(item);
+      return { item, ok: true };
+    } catch (e) {
+      return { item, ok: false, error: e.message };
+    }
+  }
+
   async function addAndFetch({ name, url }) {
     const item = add({ name, url });
     try {
@@ -240,7 +266,7 @@ const Playlists = (() => {
   }
 
   return {
-    list, get, enabled, add, addAndFetch, update, remove, setEnabled,
+    list, get, enabled, add, addAndFetch, addXtream, update, remove, setEnabled,
     refresh, refreshAll, cached, loadEnabledChannels, autoRefreshIfNeeded, on,
     isBusy: () => busy,
   };

@@ -305,6 +305,14 @@ const App = (() => {
 
       if (UI.isOpen()) return navigate(action);
 
+      // Ketik nomor channel dari layar mana pun (tanpa membuka Live TV dulu).
+      if (/^DIGIT_\d$/.test(action) && libraryReady) { Player.numberKey(action.slice(6)); return true; }
+
+      if (Player.hasNumberEntry()) {
+        if (action === 'ENTER') { Player.commitNumber(); return true; }
+        if (action === 'BACK') { Player.cancelNumber(); return true; }
+      }
+
       if (action === 'BACK') return back();
       if (action === 'HOME') { go('home', {}, { push: false }); return true; }
       if (action === 'GUIDE') { go('epg', {}, { push: false }); return true; }
@@ -399,10 +407,13 @@ const App = (() => {
   }
 
   function play(ch, list) {
+    // Series Xtream tidak punya URL langsung: pilih season & episode dulu.
+    if (ch && ch.x && ch.x.t === 'series' && !ch.url) { Xtream.playSeries(ch); return; }
     Player.open(ch, { contextList: Array.isArray(list) && list.length ? list : null });
   }
 
   function enterPlayer() {
+    document.documentElement.classList.add('player-active');
     document.body.classList.add('player-active');
     els.app.classList.add('hidden');
     els.player.classList.remove('hidden');
@@ -411,6 +422,7 @@ const App = (() => {
   }
 
   function exitPlayer() {
+    document.documentElement.classList.remove('player-active');
     document.body.classList.remove('player-active');
     els.app.classList.remove('hidden');
     els.player.classList.add('hidden');

@@ -11,6 +11,11 @@ const Store = (() => {
     autoReconnect: true,
     retryCount: 2,
     bufferMs: 4000,
+    bufferProfile: 'normal',    // fast | normal | stable
+    startQuality: 'average',    // lowest | average | highest (stream adaptif)
+    audioLang: '',              // '' = otomatis
+    subLang: 'off',             // off | kode bahasa
+    subSize: 'md',              // sm | md | lg
     aspect: 'fit',              // fit | fill | 16:9 | 4:3
     showChannelNumbers: true,
     startup: 'home',            // home | last | live
@@ -161,7 +166,9 @@ const Store = (() => {
   function exportData({ includeCredentials = false } = {}) {
     const playlists = state.playlists.map(p => {
       if (includeCredentials) return { ...p };
-      return { ...p, url: p.url ? maskUrl(p.url) : '' };
+      const safe = { ...p, url: p.url ? maskUrl(p.url) : '' };
+      if (p.xtream) safe.xtream = { ...p.xtream, username: '***', password: '***' };
+      return safe;
     });
     const epgSources = state.epgSources.map(s => {
       if (includeCredentials) return { ...s };

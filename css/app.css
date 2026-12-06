@@ -1266,6 +1266,7 @@ a { color: inherit; text-decoration: none; }
    PLAYER
    ========================================================================= */
 
+html.player-active,
 body.player-active {
   background: transparent !important;
 }
@@ -1537,3 +1538,102 @@ body.player-active #app { display: none !important; }
   .settings-grid { grid-template-columns: 1fr; }
   .view-head h1 { font-size: 1.7rem; }
 }
+
+
+/* ======================================================================
+   Panel samping pemain (jadwal EPG, audio & subtitle), subtitle, nomor channel
+   ====================================================================== */
+.side-panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 620px;
+  z-index: 11;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(270deg, rgba(3, 5, 11, 0.97) 0%, rgba(3, 5, 11, 0.93) 88%, rgba(3, 5, 11, 0) 100%);
+  padding: 40px 48px 36px 88px;
+}
+.side-head { flex: 0 0 auto; margin-bottom: 14px; }
+.side-nav { display: flex; align-items: center; gap: 12px; }
+.side-title { flex: 1; min-width: 0; }
+.side-title h2 { font-size: 1.28rem; font-weight: 740; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.side-title p { color: var(--dim); font-size: 0.78rem; margin-top: 4px; }
+.side-no {
+  display: inline-block; margin-right: 10px; padding: 1px 9px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--focus); font-size: 0.9rem; font-weight: 700;
+}
+.side-arrow, .side-close {
+  flex: 0 0 auto; width: 44px; height: 44px; border-radius: 12px;
+  display: grid; place-items: center; font-size: 1.5rem; line-height: 1; color: #c4cee3;
+  background: rgba(255, 255, 255, 0.06);
+}
+.side-close { font-size: 1.05rem; }
+.side-arrow.is-focused, .side-close.is-focused { background: rgba(111, 141, 255, 0.28); color: #fff; }
+.side-watch { margin-top: 12px; }
+.side-playing { margin-top: 12px; color: var(--ok); font-size: 0.8rem; font-weight: 650; }
+.side-hint { margin-top: 10px; color: var(--dim-2); font-size: 0.72rem; }
+
+.side-body { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; padding-right: 12px; }
+.side-day {
+  margin: 12px 0 4px; color: var(--dim); font-size: 0.74rem; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase;
+}
+.side-day:first-child { margin-top: 0; }
+.side-empty { padding: 18px 4px; color: var(--dim); font-size: 0.86rem; line-height: 1.55; }
+
+.side-item {
+  display: flex; align-items: flex-start; gap: 14px; width: 100%; text-align: left;
+  padding: 11px 14px; border-radius: 11px; border: 1px solid transparent; color: var(--text);
+}
+.side-item:hover { background: rgba(255, 255, 255, 0.06); }
+.side-item.is-focused { background: rgba(111, 141, 255, 0.24); }
+.side-item.is-current { border-color: rgba(111, 141, 255, 0.45); background: rgba(111, 141, 255, 0.12); }
+
+.epg-time { flex: 0 0 58px; font-size: 0.9rem; font-weight: 700; display: flex; flex-direction: column; }
+.epg-time small { color: var(--dim); font-size: 0.72rem; font-weight: 500; margin-top: 2px; }
+.epg-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.epg-title { font-size: 0.94rem; font-weight: 650; line-height: 1.35; }
+.epg-bar { display: block; height: 4px; border-radius: 3px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
+.epg-bar i { display: block; height: 100%; background: var(--accent); }
+.epg-desc {
+  color: var(--dim); font-size: 0.78rem; line-height: 1.5;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.epg-item.is-open .epg-desc { -webkit-line-clamp: unset; display: block; }
+.epg-item.is-now { border-color: rgba(79, 209, 161, 0.4); }
+
+.side-check { flex: 0 0 22px; color: var(--ok); font-weight: 800; }
+.side-label { flex: 1; min-width: 0; font-size: 0.95rem; font-weight: 620; }
+.side-note { flex: 0 0 auto; color: var(--dim); font-size: 0.78rem; }
+
+/* Subtitle yang digambar aplikasi (AVPlay hanya mengirim teksnya). */
+.subtitle-layer {
+  position: absolute; left: 10%; right: 10%; bottom: 7%; z-index: 6;
+  text-align: center; color: #fff; font-weight: 600; line-height: 1.35;
+  white-space: pre-line; pointer-events: none; display: none;
+  text-shadow: 0 0 6px #000, 0 2px 4px #000, 0 0 2px #000;
+  transition: bottom 0.2s ease;
+}
+.subtitle-layer.has-text { display: block; }
+.subtitle-layer.sub-sm { font-size: 1.5rem; }
+.subtitle-layer.sub-md { font-size: 2rem; }
+.subtitle-layer.sub-lg { font-size: 2.6rem; }
+.player.sub-raised .subtitle-layer { bottom: 26%; }
+
+/* Nomor channel yang sedang diketik. */
+.chno-entry {
+  position: fixed; top: 54px; right: 70px; z-index: 950; min-width: 190px;
+  padding: 14px 24px 16px; border-radius: 18px; text-align: center;
+  background: rgba(10, 15, 28, 0.9); border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow);
+}
+.chno-num { font-size: 3.4rem; font-weight: 800; letter-spacing: 0.08em; line-height: 1.1; color: #fff; }
+.chno-name { margin-top: 4px; max-width: 340px; font-size: 0.92rem; font-weight: 600; color: var(--focus); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chno-entry.is-miss .chno-name { color: var(--warn); }
+
+/* Playlist Xtream */
+.pl-account { margin-top: 10px; color: var(--ok); font-size: 0.8rem; }
+.pl-account.is-warn { color: var(--warn); }
+.pl-warning { margin-top: 8px; color: var(--warn); font-size: 0.78rem; line-height: 1.5; }
