@@ -2,95 +2,102 @@
 
 by: ar_sep
 
-Aplikasi IPTV untuk Samsung Smart TV (Tizen Web App). Bisa dipasang sebagai paket `.wgt`.
+**English** · [Bahasa Indonesia](README.id.md)
 
-Versi saat ini: **2.2.1**
+An IPTV app for Samsung Smart TV (Tizen Web App), shipped as a `.wgt` package.
+
+Current version: **2.2.1**
 
 Repo: https://github.com/arifstia/tv-iptv  
-Rilis: https://github.com/arifstia/tv-iptv/releases
+Releases: https://github.com/arifstia/tv-iptv/releases
 
-<img src="icon.png" width="96" alt="Ikon TV IPTV">
+<img src="icon.png" width="96" alt="TV IPTV icon">
 
-## Screenshot
+## Screenshots
 
 | Home | EPG Guide |
 | --- | --- |
-| ![Home](docs/screenshots/home.jpg) | ![EPG Guide](docs/screenshots/epg.jpg) |
+| ![Home](docs/screenshots/en/home.jpg) | ![EPG Guide](docs/screenshots/en/epg.jpg) |
 
-| Pemutar + info stream | Pengingat acara |
+| Player + stream info | Programme reminder |
 | --- | --- |
-| ![Info stream](docs/screenshots/player-info.jpg) | ![Pengingat acara](docs/screenshots/reminder.jpg) |
+| ![Stream info](docs/screenshots/en/player-info.jpg) | ![Programme reminder](docs/screenshots/en/reminder.jpg) |
 
-| Pengaturan | Tema warna |
+| Settings | Colour themes |
 | --- | --- |
-| ![Pengaturan](docs/screenshots/settings.jpg) | ![Tema warna](docs/screenshots/themes.jpg) |
+| ![Settings](docs/screenshots/en/settings.jpg) | ![Colour themes](docs/screenshots/en/themes.jpg) |
 
-## Apa yang baru di 2.2.x
+## What's new in 2.2.x
 
-- **Pengingat acara EPG**: tombol *Ingatkan* di detail program, penanda di blok
-  jadwal, toast 5 menit sebelum acara, lalu dialog **Tonton sekarang / Nanti**
-  saat acara mulai. Pengingat aktif selama aplikasi terbuka.
-- **Info stream**: tombol **Info** di bar pemutar atau tombol **BIRU** di remote.
-  Menampilkan resolusi, codec, bitrate, FPS, buffer, dan frame drop.
-- **6 tema warna**: Aurora, Ocean, Emerald, Violet, Sunset, dan Graphite.
-  Bisa diganti langsung dari Pengaturan.
-- **Ukuran teks**: Kecil, Normal, Besar, dan Sangat besar.
-- **Bahasa Indonesia / English**: pilihan bahasa tampilan di Pengaturan.
-- **Ikon baru**: layar TV dengan play button, glow aurora, dan tulisan **IPTV**.
-- **Header tidak lagi menutupi konten**: judul dan tombol EPG/pengaturan ikut
-  alur halaman, tidak sticky seperti sebelumnya.
-- **Jam digital** di layar tonton (format 24 jam, tanpa detik).
-- **URL tetap privat**: URL playlist dan EPG disembunyikan di daftar, pesan error
-  disamarkan, dan ada opsi **Ganti URL** dengan kolom kosong.
-- **Navigasi lebih ringan**: fokus remote memakai cache daftar dan indeks grid,
-  jadi perpindahan channel tetap cepat walau playlist berisi ribuan channel.
+- **EPG programme reminders**: a *Remind me* button in the programme details, a
+  marker on the schedule block, a toast 5 minutes before the programme starts,
+  then a **Watch now / Later** prompt when it begins. Reminders stay active while
+  the app is open.
+- **Stream info**: the **Info** button on the player bar or the **BLUE** key on
+  the remote. Shows resolution, codec, bitrate, FPS, buffer and frame drops.
+- **6 colour themes**: Aurora, Ocean, Emerald, Violet, Sunset and Graphite.
+  Switch them straight from Settings.
+- **Text size**: Small, Normal, Large and Extra large.
+- **Indonesian / English UI**: pick the display language in Settings.
+- **New app icon**: a TV screen with a play button, aurora glow and the word
+  **IPTV**.
+- **Headers no longer cover content**: page titles and EPG/settings buttons stay
+  in the normal page flow instead of sticking over the content.
+- **Digital clock** on the playback screen (24-hour, no seconds).
+- **URLs stay private**: playlist and EPG URLs are hidden in lists, error
+  messages are redacted, and a **Change URL** option opens an empty field.
+- **Lighter navigation**: remote focus uses a cached list and a grid index, so
+  moving between channels stays fast even with thousands of channels.
 
-## Fitur
+## Features
 
-- Putar siaran IPTV (live stream) lewat AVPlay di TV dan HTML5 di browser
-- Playlist M3U/M3U8 dari URL (tambah/edit/hapus/aktif-nonaktif/refresh)
-- Dukungan Xtream Codes (login API)
-- EPG XMLTV (multi-sumber, mapping `tvg-id`, program sekarang/berikutnya)
-- Pengingat acara dari EPG
-- Info stream real-time (resolusi, bitrate, buffer, frame drop)
-- Pencarian channel, favorit, riwayat tontonan, last played
-- Tema warna, ukuran teks, dan bahasa Indonesia/English
-- Pengaturan pemutar dan aplikasi (termasuk parental control PIN)
-- Backup & restore konfigurasi
-- Navigasi remote Samsung (arah, OK, Back/Return, Play/Pause, CH/Vol, Mute,
-  tombol warna untuk jadwal/audio/info)
-- Tema gelap, fokus remote jelas, cocok layar Full HD / 4K
+- Plays IPTV live streams through AVPlay on TV and HTML5 in the browser
+- M3U/M3U8 playlists from a URL (add/edit/delete/enable-disable/refresh)
+- Xtream Codes support (API login)
+- EPG via XMLTV (multiple sources, `tvg-id` mapping, now/next programmes)
+- Programme reminders from the EPG
+- Real-time stream info (resolution, bitrate, buffer, frame drops)
+- Channel search, favourites, watch history, last played
+- Colour themes, text sizes and Indonesian/English language
+- Player and app settings (including parental control PIN)
+- Configuration backup & restore
+- Samsung remote navigation (arrows, OK, Back/Return, Play/Pause, CH/Vol, Mute,
+  colour keys for schedule/audio/info)
+- Dark theme, clear remote focus, tuned for Full HD / 4K screens
 
-## Struktur project
+## Project structure
 
 ```text
 TV-IPTV/
-├── config.xml          # Manifest Tizen (wgt)
+├── config.xml          # Tizen manifest (wgt)
 ├── index.html          # Entry point
 ├── icon.png
-├── README.md
-├── assets/             # sumber ikon SVG
+├── README.md           # English docs
+├── README.id.md        # Indonesian docs
+├── WORKPLAN.md         # English work plan
+├── WORKPLAN.id.md      # Indonesian work plan
+├── assets/             # SVG icon source
 ├── css/
 │   └── app.css
 ├── docs/
-│   └── screenshots/    # screenshot untuk README
+│   └── screenshots/    # README screenshots (en/ for English UI)
 ├── js/
 │   ├── app.js
 │   ├── player.js
-│   ├── reminder.js     # pengingat acara EPG
+│   ├── reminder.js     # EPG programme reminders
 │   ├── core/           # store, db, keys, focus, ui, util, hash, theme, i18n
 │   ├── data/           # m3u, xtream, epg, playlists, library, net, backup, xmltv
-│   └── views/          # home, browse, search, epg, settings, manage, dll.
-├── tools/              # script signing & bantu
-├── dist/               # hasil build .wgt
-└── release/            # file .wgt siap pasang
+│   └── views/          # home, browse, search, epg, settings, manage, etc.
+├── tools/              # signing and helper scripts
+├── dist/               # .wgt build output
+└── release/            # ready-to-install .wgt files
 ```
 
-## Cara bikin paket (.wgt)
+## Building the package (.wgt)
 
-Paket `.wgt` adalah ZIP yang berisi `config.xml` di root.
+A `.wgt` package is a ZIP with `config.xml` at its root.
 
-### Cara cepat (pakai script signing yang ada di repo)
+### Quick way (using the signing script in this repo)
 
 ```bash
 mkdir -p /tmp/clean_src
@@ -106,54 +113,54 @@ python3 tools/sign-wgt.py \
   --dist-password "$(cat tools/certs/password.txt)"
 ```
 
-> Catatan: signing butuh sertifikat author/distributor yang sesuai dengan TV kamu.
+> Note: signing requires author/distributor certificates that match your TV.
 
-## Pasang ke Samsung Smart TV (Tizen)
+## Installing on a Samsung Smart TV (Tizen)
 
-1. Nyalakan **Developer Mode** di TV (Samsung Account harus login).
-   Di TV baru: Apps → masuk ke *App Settings* → ketik `12345` (atau alur
-   Developer Mode sesuai model) → nyalakan Developer Mode → isi IP komputer
-   pengembang → restart TV.
-2. Pastikan TV dan komputer satu jaringan.
-3. Install lewat SDB:
+1. Enable **Developer Mode** on the TV (a Samsung Account must be signed in).
+   On newer TVs: Apps → *App Settings* → type `12345` (or the Developer Mode
+   flow for your model) → turn on Developer Mode → enter the developer PC's IP →
+   restart the TV.
+2. Make sure the TV and the computer are on the same network.
+3. Install through SDB:
 
 ```bash
-sdb connect <IP_TV>:26101
+sdb connect <TV_IP>:26101
 
-# WGT harus dikirim ke folder sementara TV dulu
+# The WGT must be copied to the TV's temporary folder first
 sdb push dist/TV-IPTV.wgt /home/owner/share/tmp/sdk_tools/TV-IPTV.wgt
 sdb shell "0 vd_appinstall TvIptv2026.tvapp /home/owner/share/tmp/sdk_tools/TV-IPTV.wgt"
 
-# Jalankan aplikasi
+# Launch the app
 sdb shell "0 was_execute TvIptv2026.tvapp"
 ```
 
-> `sdb install` hanya untuk paket `.tpk`. Untuk `.wgt` gunakan `vd_appinstall`
-> seperti contoh di atas.
+> `sdb install` only handles `.tpk` packages. For `.wgt`, use `vd_appinstall`
+> as shown above.
 
-4. Jalankan aplikasi dari layar utama TV.
+4. Launch the app from the TV's home screen.
 
-## Konfigurasi awal
+## Initial setup
 
-### Playlist M3U
-Buka **Pengaturan > Kelola Playlist > Tambah Playlist**, lalu isi nama dan URL
-M3U/M3U8 (HTTP/HTTPS). Setelah disimpan, URL akan disembunyikan di daftar demi
-keamanan. Gunakan **Ganti URL** kalau perlu memperbarui alamat.
+### M3U playlist
+Open **Settings > Manage playlists > Add playlist**, then fill in a name and the
+M3U/M3U8 URL (HTTP/HTTPS). After saving, the URL is hidden in the list for
+security. Use **Change URL** when you need to update it.
 
 ### Xtream
-Masukkan data server/username/password Xtream di menu yang tersedia.
+Enter the Xtream server/username/password in the provided menu.
 
 ### EPG (XMLTV)
-Buka **Pengaturan > Kelola Sumber EPG**, tambah URL XMLTV. Pemetaan `tvg-id`
-bisa otomatis/manual. Zona waktu default: **Asia/Jakarta**.
+Open **Settings > Manage EPG sources** and add an XMLTV URL. `tvg-id` mapping can
+be automatic or manual. Default timezone: **Asia/Jakarta**.
 
-### Pengingat acara
-Buka **EPG**, pilih program yang belum tayang, lalu tekan **Ingatkan**. Saat
-acara tinggal 5 menit akan muncul toast, dan saat mulai muncul pilihan untuk
-langsung menonton. Pengingat hanya berjalan selama aplikasi terbuka.
+### Programme reminders
+Open **EPG**, select an upcoming programme and press **Remind me**. A toast
+appears 5 minutes before it starts, and when it begins you can jump straight into
+the channel. Reminders only run while the app is open.
 
-## Catatan
+## Notes
 
-- Tidak semua format/codec stream didukung oleh semua model TV Tizen.
-- Gunakan sumber IPTV yang sah/berizin.
-- PIN parental disimpan sebagai hash (bukan teks asli).
+- Not every stream format/codec is supported by every Tizen TV model.
+- Use legitimate/licensed IPTV sources.
+- The parental PIN is stored as a hash (never as plain text).

@@ -1,0 +1,164 @@
+# TV IPTV samsung tizen
+
+by: ar_sep
+
+[English](README.md) · **Bahasa Indonesia**
+
+Aplikasi IPTV untuk Samsung Smart TV (Tizen Web App). Bisa dipasang sebagai paket `.wgt`.
+
+Versi saat ini: **2.2.1**
+
+Repo: https://github.com/arifstia/tv-iptv  
+Rilis: https://github.com/arifstia/tv-iptv/releases
+
+<img src="icon.png" width="96" alt="Ikon TV IPTV">
+
+## Screenshot
+
+| Home | EPG Guide |
+| --- | --- |
+| ![Home](docs/screenshots/home.jpg) | ![EPG Guide](docs/screenshots/epg.jpg) |
+
+| Pemutar + info stream | Pengingat acara |
+| --- | --- |
+| ![Info stream](docs/screenshots/player-info.jpg) | ![Pengingat acara](docs/screenshots/reminder.jpg) |
+
+| Pengaturan | Tema warna |
+| --- | --- |
+| ![Pengaturan](docs/screenshots/settings.jpg) | ![Tema warna](docs/screenshots/themes.jpg) |
+
+## Apa yang baru di 2.2.x
+
+- **Pengingat acara EPG**: tombol *Ingatkan* di detail program, penanda di blok
+  jadwal, toast 5 menit sebelum acara, lalu dialog **Tonton sekarang / Nanti**
+  saat acara mulai. Pengingat aktif selama aplikasi terbuka.
+- **Info stream**: tombol **Info** di bar pemutar atau tombol **BIRU** di remote.
+  Menampilkan resolusi, codec, bitrate, FPS, buffer, dan frame drop.
+- **6 tema warna**: Aurora, Ocean, Emerald, Violet, Sunset, dan Graphite.
+  Bisa diganti langsung dari Pengaturan.
+- **Ukuran teks**: Kecil, Normal, Besar, dan Sangat besar.
+- **Bahasa Indonesia / English**: pilihan bahasa tampilan di Pengaturan.
+- **Ikon baru**: layar TV dengan play button, glow aurora, dan tulisan **IPTV**.
+- **Header tidak lagi menutupi konten**: judul dan tombol EPG/pengaturan ikut
+  alur halaman, tidak sticky seperti sebelumnya.
+- **Jam digital** di layar tonton (format 24 jam, tanpa detik).
+- **URL tetap privat**: URL playlist dan EPG disembunyikan di daftar, pesan error
+  disamarkan, dan ada opsi **Ganti URL** dengan kolom kosong.
+- **Navigasi lebih ringan**: fokus remote memakai cache daftar dan indeks grid,
+  jadi perpindahan channel tetap cepat walau playlist berisi ribuan channel.
+
+## Fitur
+
+- Putar siaran IPTV (live stream) lewat AVPlay di TV dan HTML5 di browser
+- Playlist M3U/M3U8 dari URL (tambah/edit/hapus/aktif-nonaktif/refresh)
+- Dukungan Xtream Codes (login API)
+- EPG XMLTV (multi-sumber, mapping `tvg-id`, program sekarang/berikutnya)
+- Pengingat acara dari EPG
+- Info stream real-time (resolusi, bitrate, buffer, frame drop)
+- Pencarian channel, favorit, riwayat tontonan, last played
+- Tema warna, ukuran teks, dan bahasa Indonesia/English
+- Pengaturan pemutar dan aplikasi (termasuk parental control PIN)
+- Backup & restore konfigurasi
+- Navigasi remote Samsung (arah, OK, Back/Return, Play/Pause, CH/Vol, Mute,
+  tombol warna untuk jadwal/audio/info)
+- Tema gelap, fokus remote jelas, cocok layar Full HD / 4K
+
+## Struktur project
+
+```text
+TV-IPTV/
+├── config.xml          # Manifest Tizen (wgt)
+├── index.html          # Entry point
+├── icon.png
+├── README.md           # dokumentasi Inggris
+├── README.id.md        # dokumentasi Indonesia
+├── WORKPLAN.md         # work plan Inggris
+├── WORKPLAN.id.md      # work plan Indonesia
+├── assets/             # sumber ikon SVG
+├── css/
+│   └── app.css
+├── docs/
+│   └── screenshots/    # screenshot untuk README (en/ untuk UI Inggris)
+├── js/
+│   ├── app.js
+│   ├── player.js
+│   ├── reminder.js     # pengingat acara EPG
+│   ├── core/           # store, db, keys, focus, ui, util, hash, theme, i18n
+│   ├── data/           # m3u, xtream, epg, playlists, library, net, backup, xmltv
+│   └── views/          # home, browse, search, epg, settings, manage, dll.
+├── tools/              # script signing & bantu
+├── dist/               # hasil build .wgt
+└── release/            # file .wgt siap pasang
+```
+
+## Cara bikin paket (.wgt)
+
+Paket `.wgt` adalah ZIP yang berisi `config.xml` di root.
+
+### Cara cepat (pakai script signing yang ada di repo)
+
+```bash
+mkdir -p /tmp/clean_src
+cp config.xml index.html icon.png /tmp/clean_src/
+cp -r css js /tmp/clean_src/
+
+python3 tools/sign-wgt.py \
+  --src /tmp/clean_src \
+  --out dist/TV-IPTV.wgt \
+  --author tools/certs/author.p12 \
+  --dist tools/certs/distributor.p12 \
+  --password-file tools/certs/password.txt \
+  --dist-password "$(cat tools/certs/password.txt)"
+```
+
+> Catatan: signing butuh sertifikat author/distributor yang sesuai dengan TV kamu.
+
+## Pasang ke Samsung Smart TV (Tizen)
+
+1. Nyalakan **Developer Mode** di TV (Samsung Account harus login).
+   Di TV baru: Apps → masuk ke *App Settings* → ketik `12345` (atau alur
+   Developer Mode sesuai model) → nyalakan Developer Mode → isi IP komputer
+   pengembang → restart TV.
+2. Pastikan TV dan komputer satu jaringan.
+3. Install lewat SDB:
+
+```bash
+sdb connect <IP_TV>:26101
+
+# WGT harus dikirim ke folder sementara TV dulu
+sdb push dist/TV-IPTV.wgt /home/owner/share/tmp/sdk_tools/TV-IPTV.wgt
+sdb shell "0 vd_appinstall TvIptv2026.tvapp /home/owner/share/tmp/sdk_tools/TV-IPTV.wgt"
+
+# Jalankan aplikasi
+sdb shell "0 was_execute TvIptv2026.tvapp"
+```
+
+> `sdb install` hanya untuk paket `.tpk`. Untuk `.wgt` gunakan `vd_appinstall`
+> seperti contoh di atas.
+
+4. Jalankan aplikasi dari layar utama TV.
+
+## Konfigurasi awal
+
+### Playlist M3U
+Buka **Pengaturan > Kelola Playlist > Tambah Playlist**, lalu isi nama dan URL
+M3U/M3U8 (HTTP/HTTPS). Setelah disimpan, URL akan disembunyikan di daftar demi
+keamanan. Gunakan **Ganti URL** kalau perlu memperbarui alamat.
+
+### Xtream
+Masukkan data server/username/password Xtream di menu yang tersedia.
+
+### EPG (XMLTV)
+Buka **Pengaturan > Kelola Sumber EPG**, tambah URL XMLTV. Pemetaan `tvg-id`
+bisa otomatis/manual. Zona waktu default: **Asia/Jakarta**.
+
+### Pengingat acara
+Buka **EPG**, pilih program yang belum tayang, lalu tekan **Ingatkan**. Saat
+acara tinggal 5 menit akan muncul toast, dan saat mulai muncul pilihan untuk
+langsung menonton. Pengingat hanya berjalan selama aplikasi terbuka.
+
+## Catatan
+
+- Tidak semua format/codec stream didukung oleh semua model TV Tizen.
+- Gunakan sumber IPTV yang sah/berizin.
+- PIN parental disimpan sebagai hash (bukan teks asli).
