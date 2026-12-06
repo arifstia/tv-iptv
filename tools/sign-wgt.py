@@ -120,13 +120,13 @@ def load_p12(path, password):
 def read_files(src):
     files = []
     for root, dirs, names in os.walk(src):
-        dirs.sort()
+        dirs[:] = sorted(d for d in dirs if not d.startswith("."))
         for name in sorted(names):
             full = os.path.join(root, name)
             rel = os.path.relpath(full, src).replace(os.sep, "/")
             if rel in SIG_FILES or rel.startswith("dist/") or rel.startswith("tools/certs/"):
                 continue
-            if rel.split("/")[0] in (".git", "node_modules", "dist", "out", "test"):
+            if rel.split("/")[0] in (".git", "node_modules", "dist", "out", "test", "release", "legacy"):
                 continue
             if name.startswith(".") or name.endswith((".wgt", ".bak")):
                 continue

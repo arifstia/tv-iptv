@@ -56,6 +56,10 @@ const EPG = (() => {
       }
     }
     saveSources();
+    // Kalau channel sudah dimuat lebih dulu, peta EPG harus dihitung sekarang.
+    if (typeof Library !== 'undefined' && Library.all) {
+      try { remap(Library.all()); } catch (e) { console.warn('[EPG] remap:', e && e.message); }
+    }
     return loaded;
   }
 

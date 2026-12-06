@@ -20,15 +20,15 @@ const Browse = (() => {
     const sortLabel = st.sort === 'name' ? 'A–Z' : st.sort === 'group' ? 'Kategori' : 'Nomor';
     const chips = [
       V.chip('Semua', { active: !st.group, act: 'set-group', value: '' }),
-      ...groups.slice(0, 18).map(g => V.chip(g.name, { active: st.group === g.name, act: 'set-group', value: g.name })),
+      ...groups.slice(0, 18).map(g => V.chip(g, { active: st.group === g, act: 'set-group', value: g })),
     ].join('');
     return `
       <div class="toolbar">
         <div class="chips" data-chips>${chips}</div>
         <div class="tool-btns">
-          <button class="tool-btn" data-focusable="true" data-act="sort"><span class="ico">⇅</span>${sortLabel}</button>
-          ${kind === 'live' ? `<button class="tool-btn" data-focusable="true" data-act="mode"><span class="ico">▦</span>${st.mode === 'grid' ? 'Grid' : 'Daftar'}</button>` : ''}
-          <button class="tool-btn" data-focusable="true" data-act="playlist"><span class="ico">☰</span>${st.playlistId ? V.esc((Playlists.get(st.playlistId) || {}).name || 'Playlist') : 'Playlist'}</button>
+          <button class="tool-btn" data-focusable="true" data-act="sort">${V.icon('sort')}${sortLabel}</button>
+          ${kind === 'live' ? `<button class="tool-btn" data-focusable="true" data-act="mode">${V.icon(st.mode === 'grid' ? 'grid' : 'list')}${st.mode === 'grid' ? 'Grid' : 'Daftar'}</button>` : ''}
+          <button class="tool-btn" data-focusable="true" data-act="playlist">${V.icon('playlist')}${st.playlistId ? V.esc((Playlists.get(st.playlistId) || {}).name || 'Playlist') : 'Playlist'}</button>
         </div>
       </div>
       <div class="list-meta">${counts} channel${st.group ? ` di “${V.esc(st.group)}”` : ''}</div>`;

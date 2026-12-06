@@ -11,10 +11,11 @@
 <body>
   <div id="splash" class="splash">
     <div class="splash-box">
-      <div class="splash-logo">TV</div>
+      <div class="splash-logo"><span>TV</span><i aria-hidden="true"></i></div>
       <h1>TV IPTV</h1>
+      <p class="splash-sub">samsung tizen · by ar_sep</p>
       <div class="splash-spinner"></div>
-      <p>Menyiapkan aplikasi…</p>
+      <p class="splash-status">Menyiapkan aplikasi…</p>
     </div>
   </div>
 
@@ -32,12 +33,16 @@
 
       <div class="nav-extra">
         <button id="nav-playlists" class="nav-mini" data-focusable="true">
-          <span class="nav-ico" aria-hidden="true">☰</span>
+          <span class="nav-ico" aria-hidden="true">
+            <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 6h12M8.5 12h12M8.5 18h12"/><circle cx="4" cy="6" r="1.4" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1.4" fill="currentColor" stroke="none"/></svg>
+          </span>
           <span class="nav-label">Playlist</span>
           <span id="nav-playlists-count" class="nav-count">0</span>
         </button>
         <button id="nav-manage" class="nav-mini" data-focusable="true">
-          <span class="nav-ico" aria-hidden="true">⚙</span>
+          <span class="nav-ico" aria-hidden="true">
+            <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M18.5 7H20M4 17h1.5M11 17h9"/><circle cx="15.6" cy="7" r="2.4"/><circle cx="8.2" cy="17" r="2.4"/></svg>
+          </span>
           <span class="nav-label">Kelola channel</span>
         </button>
       </div>
@@ -118,35 +123,47 @@
     </div>
 
     <div id="player-controls" class="player-controls">
-      <button class="pc-btn" data-focusable="true" data-player-action="prev">
-        <span class="pc-ico">⏮</span><span class="pc-label">Sebelumnya</span>
+      <button class="pc-btn" data-focusable="true" data-player-action="prev" aria-label="Sebelumnya">
+        <span class="pc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18.4 5.4v13.2L8.6 12z" fill="currentColor" stroke="none"/><rect x="5" y="5.4" width="2.2" height="13.2" rx="1.1" fill="currentColor" stroke="none"/></svg></span>
+        <span class="pc-label">Sebelumnya</span>
       </button>
-      <button class="pc-btn" data-focusable="true" data-player-action="toggle">
-        <span class="pc-ico">⏯</span><span class="pc-label">Putar / Jeda</span>
+      <button class="pc-btn pc-main" data-focusable="true" data-player-action="toggle" aria-label="Putar atau jeda">
+        <span class="pc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8.2 5.6v12.8L19 12z" fill="currentColor" stroke="none"/></svg></span>
+        <span class="pc-label">Putar / Jeda</span>
       </button>
-      <button class="pc-btn" data-focusable="true" data-player-action="next">
-        <span class="pc-ico">⏭</span><span class="pc-label">Berikutnya</span>
+      <button class="pc-btn" data-focusable="true" data-player-action="next" aria-label="Berikutnya">
+        <span class="pc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5.6 5.4v13.2L15.4 12z" fill="currentColor" stroke="none"/><rect x="16.8" y="5.4" width="2.2" height="13.2" rx="1.1" fill="currentColor" stroke="none"/></svg></span>
+        <span class="pc-label">Berikutnya</span>
       </button>
-      <button id="btn-fav" class="pc-btn" data-focusable="true" data-player-action="favorite">
-        <span class="pc-ico">☆</span><span class="pc-label">Favorit</span>
+      <span class="pc-sep" aria-hidden="true"></span>
+      <button id="btn-fav" class="pc-btn" data-focusable="true" data-player-action="favorite" aria-label="Favorit">
+        <span class="pc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3.6 2.62 5.31 5.86.85-4.24 4.13 1 5.84L12 16.98l-5.24 2.75 1-5.84L3.52 9.76l5.86-.85z"/></svg></span>
+        <span class="pc-label">Favorit</span>
       </button>
-      <button id="btn-mute" class="pc-btn" data-focusable="true" data-player-action="mute">
-        <span class="pc-ico">🔊</span><span class="pc-label">Bisu</span>
+      <button id="btn-mute" class="pc-btn" data-focusable="true" data-player-action="mute" aria-label="Bisu">
+        <span class="pc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.4h3.4L12 5.2v13.6L7.4 14.6H4z"/><path d="M15.4 9.2a4 4 0 0 1 0 5.6"/><path d="M18 6.6a7.4 7.4 0 0 1 0 10.8"/></svg></span>
+        <span class="pc-label">Bisu</span>
       </button>
-      <button class="pc-btn" data-focusable="true" data-player-action="list">
-        <span class="pc-ico">☰</span><span class="pc-label">Daftar</span>
+      <button class="pc-btn" data-focusable="true" data-player-action="list" aria-label="Daftar channel">
+        <span class="pc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 6h12M8.5 12h12M8.5 18h12"/><circle cx="4" cy="6" r="1.3" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1.3" fill="currentColor" stroke="none"/></svg></span>
+        <span class="pc-label">Daftar</span>
       </button>
-      <button class="pc-btn" data-focusable="true" data-player-action="epg">
-        <span class="pc-ico">🗓</span><span class="pc-label">Jadwal</span>
+      <button class="pc-btn" data-focusable="true" data-player-action="epg" aria-label="Jadwal">
+        <span class="pc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.6"/><path d="M8 3.2v3.6M16 3.2v3.6M3 10h18"/><path d="M7.6 14.2h2M11 14.2h2M14.4 14.2h2M7.6 17.4h2M11 17.4h2"/></svg></span>
+        <span class="pc-label">Jadwal</span>
       </button>
-      <button class="pc-btn" data-focusable="true" data-player-action="tracks">
-        <span class="pc-ico">🎧</span><span class="pc-label">Audio/Teks</span>
+      <button class="pc-btn" data-focusable="true" data-player-action="tracks" aria-label="Audio dan teks">
+        <span class="pc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.4v-2.2a8 8 0 0 1 16 0v2.2"/><rect x="2.4" y="13.4" width="4.6" height="7.2" rx="2.1"/><rect x="17" y="13.4" width="4.6" height="7.2" rx="2.1"/></svg></span>
+        <span class="pc-label">Audio/Teks</span>
       </button>
-      <button class="pc-btn" data-focusable="true" data-player-action="aspect">
-        <span class="pc-ico">⛶</span><span class="pc-label">Rasio</span>
+      <button class="pc-btn" data-focusable="true" data-player-action="aspect" aria-label="Rasio layar">
+        <span class="pc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.2V4h5.2M20 9.2V4h-5.2M4 14.8V20h5.2M20 14.8V20h-5.2"/></svg></span>
+        <span class="pc-label">Rasio</span>
       </button>
-      <button class="pc-btn pc-close" data-focusable="true" data-player-action="close">
-        <span class="pc-ico">✕</span><span class="pc-label">Tutup</span>
+      <span class="pc-sep" aria-hidden="true"></span>
+      <button class="pc-btn pc-close" data-focusable="true" data-player-action="close" aria-label="Tutup">
+        <span class="pc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m6.2 6.2 11.6 11.6M17.8 6.2 6.2 17.8"/></svg></span>
+        <span class="pc-label">Tutup</span>
       </button>
     </div>
 

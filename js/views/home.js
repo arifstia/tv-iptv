@@ -65,8 +65,11 @@ const HomeView = (() => {
     const html = `
       ${last ? `
       <section class="hero" data-hero-key="${V.esc(last.key)}">
-        <div class="hero-bg" style="background-image:linear-gradient(90deg,rgba(6,10,20,.96) 0%,rgba(6,10,20,.72) 45%,rgba(6,10,20,.25) 100%)${last.logo ? `,url('${V.esc(last.logo)}')` : ''}"></div>
+        <div class="hero-bg" style="background-image:linear-gradient(90deg,rgba(6,10,20,.96) 0%,rgba(6,10,20,.74) 46%,rgba(6,10,20,.35) 100%)"></div>
         <div class="hero-glow"></div>
+        ${last.logo
+          ? `<div class="hero-art"><img src="${V.esc(last.logo)}" alt=""></div>`
+          : last.chno ? `<div class="hero-chno" aria-hidden="true">${V.esc(String(last.chno))}</div>` : ''}
         <div class="hero-body">
           <div class="hero-badge">${last.chno ? `CH ${last.chno}` : 'Siaran'} · ${V.esc(last.group)}</div>
           <h1>${V.esc(last.title)}</h1>
@@ -75,13 +78,15 @@ const HomeView = (() => {
           ${heroNext ? `<p class="hero-next">Berikutnya: ${V.esc(heroNext.t)} · ${U.fmtTime(new Date(heroNext.s))}</p>` : ''}
           <div class="hero-actions">
             <button class="btn btn-primary btn-play" data-focusable="true" data-ch-key="${V.esc(last.key)}">
-              <span class="ico">▶</span> Tonton sekarang
+              ${V.icon('play', 'btn-ico')} Tonton sekarang
             </button>
             <button class="btn" data-focusable="true" data-view="live">Semua channel</button>
           </div>
           <div class="hero-stats">${stats}</div>
         </div>
       </section>` : ''}
+
+      ${liveRail()}
 
       ${recent.length ? V.row('Lanjutkan menonton', recent.map(ch => V.cardCh(ch, { list: true, showGroup: true })).join(''),
         { sub: 'Channel yang terakhir kamu buka' }) : ''}
@@ -107,6 +112,22 @@ const HomeView = (() => {
 
     V.mount(root, html);
     bind(root);
+  }
+
+  /** Deretan program yang sedang tayang sekarang (butuh EPG). */
+  function liveRail() {
+    if (!EPG.enabledSources().length) return '';
+    const now = Date.now();
+    const cards = [];
+    let scanned = 0;
+    for (const ch of Library.filter({ kind: 'live', sort: 'number' })) {
+      if (++scanned > 320 || cards.length >= 12) break;   // batasi kerja saat EPG jarang
+      const info = EPG.nowNext(ch.key, now);
+      if (!info.now) continue;
+      cards.push(V.liveCard(ch, info.now));
+    }
+    if (!cards.length) return '';
+    return V.row('Sedang tayang', cards.join(''), { sub: 'Program live yang berjalan sekarang' });
   }
 
   function bind(root) {

@@ -6,15 +6,15 @@ const App = (() => {
   const $ = id => document.getElementById(id);
 
   const NAV = [
-    { id: 'home', label: 'Home', icon: '⌂' },
-    { id: 'live', label: 'Live TV', icon: '◉' },
-    { id: 'movies', label: 'Movies', icon: '🎬' },
-    { id: 'series', label: 'Series', icon: '📺' },
-    { id: 'categories', label: 'Kategori', icon: '🗂' },
-    { id: 'favorites', label: 'Favorit', icon: '★' },
-    { id: 'epg', label: 'EPG', icon: '🗓' },
-    { id: 'search', label: 'Cari', icon: '⌕' },
-    { id: 'settings', label: 'Pengaturan', icon: '⚙' },
+    { id: 'home', label: 'Home', icon: 'home' },
+    { id: 'live', label: 'Live TV', icon: 'live', live: true },
+    { id: 'movies', label: 'Movies', icon: 'movie' },
+    { id: 'series', label: 'Series', icon: 'series' },
+    { id: 'categories', label: 'Kategori', icon: 'grid' },
+    { id: 'favorites', label: 'Favorit', icon: 'star' },
+    { id: 'epg', label: 'EPG', icon: 'calendar' },
+    { id: 'search', label: 'Cari', icon: 'search' },
+    { id: 'settings', label: 'Pengaturan', icon: 'sliders' },
   ];
 
   const VIEWS = {
@@ -88,10 +88,10 @@ const App = (() => {
   function buildSidebar() {
     els.menu.innerHTML = NAV.map(item => `
       <li>
-        <button class="nav-item" data-focusable="true" data-nav="${item.id}" data-focus-id="nav-${item.id}">
-          <span class="nav-ico" aria-hidden="true">${item.icon}</span>
+        <button class="nav-item ${item.live ? 'has-live' : ''}" data-focusable="true" data-nav="${item.id}" data-focus-id="nav-${item.id}">
+          <span class="nav-ico" aria-hidden="true">${V.icon(item.icon)}</span>
           <span class="nav-label">${item.label}</span>
-          <span class="nav-dot"></span>
+          ${item.live ? '<span class="nav-live"><i></i>LIVE</span>' : '<span class="nav-dot"></span>'}
         </button>
       </li>`).join('');
 
@@ -104,8 +104,9 @@ const App = (() => {
     $('nav-manage').addEventListener('click', () => go('manage'));
   }
 
-  async function bootData() {
-    try { await EPG.loadAll(); } catch (e) { console.warn('[App] EPG cache:', e && e.message); }
+  function bootData() {
+    // EPG dimuat di latar belakang: channel tidak boleh menunggu cache XMLTV.
+    EPG.loadAll().catch(e => console.warn('[App] EPG cache:', e && e.message));
 
     // Beri waktu satu frame supaya home tampil sebelum kerja berat.
     setTimeout(() => {
@@ -127,10 +128,10 @@ const App = (() => {
             { type: 'error', ms: 5000 });
           hideSplash();
         });
-    }, 60);
+    }, 30);
 
     // Splash tidak boleh menunggu unduhan jaringan.
-    setTimeout(hideSplash, 900);
+    setTimeout(hideSplash, 700);
   }
 
   function hideSplash() {

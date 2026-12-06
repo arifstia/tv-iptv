@@ -637,7 +637,7 @@ const Player = (() => {
     const el = REFS.vol;
     if (!el) return;
     el.classList.add('show');
-    el.innerHTML = `${muted ? '🔇' : '🔊'} <span>${muted ? 'Bisu' : volume}</span>`;
+    el.innerHTML = `${V.icon(muted ? 'mute' : 'volume')} <span>${muted ? 'Bisu' : volume}</span>`;
     clearTimeout(hideTimer);
     hideTimer = setTimeout(() => el.classList.remove('show'), 1600);
   }
@@ -648,6 +648,30 @@ const Player = (() => {
   }
 
   // ------------------------------------------------------------------- zap
+  /** Jadwal sekarang + berikutnya untuk satu baris daftar channel. */
+  function zapSchedule(ch) {
+    const info = EPG.nowNext(ch.key);
+    if (!info.now) {
+      const st = EPG.statusFor(ch.key);
+      const text = st === 'none' ? 'EPG belum diatur'
+        : st === 'unmapped' ? 'EPG tidak tersedia'
+        : st === 'updating' ? 'EPG memperbarui…'
+        : 'Tanpa info program';
+      return `<span class="zap-now is-empty">${U.escapeHtml(text)}</span>`;
+    }
+    const pct = U.clamp(((Date.now() - info.now.s) / Math.max(1, info.now.e - info.now.s)) * 100, 0, 100);
+    const nextLine = info.next
+      ? `<span class="zap-next">Berikutnya ${U.fmtTime(new Date(info.next.s))} · ${U.escapeHtml(info.next.t)}</span>`
+      : '';
+    return `
+      <span class="zap-now">
+        <i class="zap-dot"></i>
+        <span class="zap-now-time">${U.fmtTime(new Date(info.now.s))}–${U.fmtTime(new Date(info.now.e))}</span>
+        <span class="zap-now-title">${U.escapeHtml(info.now.t)}</span>
+        <span class="zap-bar"><i style="width:${pct}%"></i></span>
+      </span>${nextLine}`;
+  }
+
   function openZap() {
     if (!list.length) return;
     closeEpg(); closeTracks();
@@ -656,7 +680,10 @@ const Player = (() => {
         data-focusable="true" data-zap-key="${U.escapeHtml(ch.key)}" data-focus-id="zap-${i}">
         <span class="zap-no">${ch.chno || ''}</span>
         <span class="zap-logo">${ch.logo ? `<img src="${U.escapeHtml(ch.logo)}" alt="">` : U.escapeHtml(U.initials(ch.title))}</span>
-        <span class="zap-name">${U.escapeHtml(ch.title)}</span>
+        <span class="zap-body">
+          <span class="zap-name">${U.escapeHtml(ch.title)}</span>
+          ${zapSchedule(ch)}
+        </span>
       </button>`).join('');
     REFS.zap.classList.remove('hidden');
     Focus.push(REFS.zapList);
@@ -1154,8 +1181,6 @@ const Player = (() => {
     const btn = $('#btn-fav');
     if (!btn) return;
     btn.classList.toggle('is-on', on);
-    const ico = btn.querySelector('.pc-ico, .ico');
-    if (ico) ico.textContent = on ? '★' : '☆';
   }
 
   function toast(msg) { UI.toast(msg); }
