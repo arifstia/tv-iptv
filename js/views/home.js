@@ -17,7 +17,8 @@ const HomeView = (() => {
           <div class="hero-glow"></div>
           <div class="hero-body">
             <span class="hero-badge">Selamat datang</span>
-            <h1>TV IPTV siap dipakai</h1>
+            <h1>TV IPTV samsung tizen</h1>
+            <p class="dim">by ar_sep</p>
             <p>Tambahkan playlist M3U/M3U8 milikmu untuk mulai menonton. Aplikasi ini tidak
                membawa channel bawaan — semua isi berasal dari playlist dan EPG yang kamu masukkan.</p>
             <div class="hero-actions">

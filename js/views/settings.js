@@ -77,7 +77,7 @@ const SettingsView = (() => {
         ])}
 
         ${section('Tentang', [
-          row('about', 'TV IPTV', 'Versi 1.0.0 · Samsung Tizen', ''),
+          row('about', 'TV IPTV samsung tizen', 'Versi 2.0.0 · by ar_sep', ''),
         ], `Pemutar: ${Player.backendName()} · ${screen.width}×${screen.height}${Player.lastTuning().length ? ' · Tuning aktif: ' + Player.lastTuning().join(', ') : ''}`)}
       </div>`);
 
@@ -434,8 +434,8 @@ const SettingsView = (() => {
     try { if (typeof webapis !== 'undefined' && webapis.productinfo) model = webapis.productinfo.getModel(); } catch (e) { /* ignore */ }
     const counts = Library.counts();
     UI.open({
-      title: 'TV IPTV',
-      subtitle: 'Versi 1.0.0',
+      title: 'TV IPTV samsung tizen',
+      subtitle: 'Versi 2.0.0 · by ar_sep',
       html: `<div class="about-grid">
         <div><span>Model TV</span><b>${V.esc(model)}</b></div>
         <div><span>Resolusi</span><b>${screen.width}×${screen.height}</b></div>
