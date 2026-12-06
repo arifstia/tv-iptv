@@ -30,6 +30,7 @@
 - [x] PHASE 16 — STREAM INFO + CLOCK: resolution/codec/bitrate/buffer/frame-drop card, 24-hour digital clock
 - [x] PHASE 17 — PERSONALISATION: 6 colour themes, 4 text sizes, Indonesian/English, new icon
 - [x] PHASE 18 — QA & 2.2.1 RELEASE: headless tests, build, TV install, README screenshots
+- [x] PHASE 19 — LICENSE: MIT license + license section in the ID/EN README
 
 ## Test results (headless Chromium + demo data)
 - All views render without errors: Home, Live, Movies, Series, Categories, Favourites,

@@ -6,7 +6,7 @@ by: ar_sep
 
 An IPTV app for Samsung Smart TV (Tizen Web App), shipped as a `.wgt` package.
 
-Current version: **2.2.1**
+Current version: **2.2.1** · [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 Repo: https://github.com/arifstia/tv-iptv  
 Releases: https://github.com/arifstia/tv-iptv/releases
@@ -72,6 +72,7 @@ TV-IPTV/
 ├── config.xml          # Tizen manifest (wgt)
 ├── index.html          # Entry point
 ├── icon.png
+├── LICENSE             # MIT license
 ├── README.md           # English docs
 ├── README.id.md        # Indonesian docs
 ├── WORKPLAN.md         # English work plan
@@ -158,6 +159,17 @@ be automatic or manual. Default timezone: **Asia/Jakarta**.
 Open **EPG**, select an upcoming programme and press **Remind me**. A toast
 appears 5 minutes before it starts, and when it begins you can jump straight into
 the channel. Reminders only run while the app is open.
+
+## License
+
+Released under the [MIT License](LICENSE) © 2026 ar_sep.
+
+You may use, copy, modify and redistribute the code, including commercially,
+as long as the copyright notice and license text are kept.
+
+The MIT license covers the application code only. IPTV streams, playlists,
+logos and programme data belong to their respective providers — use only
+sources you are allowed to access.
 
 ## Notes
 

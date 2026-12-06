@@ -6,7 +6,7 @@ by: ar_sep
 
 Aplikasi IPTV untuk Samsung Smart TV (Tizen Web App). Bisa dipasang sebagai paket `.wgt`.
 
-Versi saat ini: **2.2.1**
+Versi saat ini: **2.2.1** · [![Lisensi: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 Repo: https://github.com/arifstia/tv-iptv  
 Rilis: https://github.com/arifstia/tv-iptv/releases
@@ -70,6 +70,7 @@ TV-IPTV/
 ├── config.xml          # Manifest Tizen (wgt)
 ├── index.html          # Entry point
 ├── icon.png
+├── LICENSE             # lisensi MIT
 ├── README.md           # dokumentasi Inggris
 ├── README.id.md        # dokumentasi Indonesia
 ├── WORKPLAN.md         # work plan Inggris
@@ -156,6 +157,16 @@ bisa otomatis/manual. Zona waktu default: **Asia/Jakarta**.
 Buka **EPG**, pilih program yang belum tayang, lalu tekan **Ingatkan**. Saat
 acara tinggal 5 menit akan muncul toast, dan saat mulai muncul pilihan untuk
 langsung menonton. Pengingat hanya berjalan selama aplikasi terbuka.
+
+## Lisensi
+
+Dirilis dengan [Lisensi MIT](LICENSE) © 2026 ar_sep.
+
+Boleh dipakai, disalin, diubah, dan disebarkan — termasuk untuk keperluan
+komersial — selama teks hak cipta dan lisensi tetap disertakan.
+
+Lisensi MIT hanya berlaku untuk kode aplikasi. Stream, playlist, logo, dan data
+acara IPTV tetap milik penyedianya masing-masing — pakai sumber yang sah/berizin.
 
 ## Catatan
 

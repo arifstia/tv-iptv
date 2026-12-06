@@ -30,6 +30,7 @@
 - [x] PHASE 16 — INFO STREAM + JAM: kartu resolusi/codec/bitrate/buffer/frame drop, jam digital 24 jam
 - [x] PHASE 17 — PERSONALISASI: 6 tema warna, 4 ukuran teks, bahasa Indonesia/English, ikon baru
 - [x] PHASE 18 — QA & RILIS 2.2.1: uji headless, build, install ke TV, screenshot README
+- [x] PHASE 19 — LISENSI: lisensi MIT + bagian lisensi di README ID/EN
 
 ## Hasil uji (headless Chromium + data demo)
 - Semua view render tanpa error: Home, Live, Movies, Series, Kategori, Favorit, EPG, Cari,
