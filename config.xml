@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<widget xmlns="http://www.w3.org/ns/widgets" xmlns:tizen="http://tizen.org/ns/widgets" id="http://tv-iptv.local/AppManifest" version="2.0.0" viewmodes="maximized">
+<widget xmlns="http://www.w3.org/ns/widgets" xmlns:tizen="http://tizen.org/ns/widgets" id="http://tv-iptv.local/AppManifest" version="2.0.1" viewmodes="maximized">
     <access origin="*" subdomains="true"></access>
     <tizen:app-control>
         <tizen:src name="index.html" reload="disable"/>
@@ -30,7 +30,7 @@
     <tizen:metadata key="http://samsung.com/tv/metadata/application/watchdog.set" value="disable"/>
     <tizen:metadata key="http://samsung.com/tv/metadata/category" value="media"/>
     <tizen:metadata key="http://tizen.org/metadata/support-mode/standalone" value="true"/>
-    <name>TV IPTV</name>
+    <name>TV IPTV samsung tizen</name>
     <tizen:privilege name="http://tizen.org/privilege/internet"/>
     <tizen:privilege name="http://developer.samsung.com/privilege/network.public"/>
     <tizen:privilege name="http://tizen.org/privilege/tv.inputdevice"/>
