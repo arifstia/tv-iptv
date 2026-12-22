@@ -107,7 +107,7 @@ const Library = (() => {
     let list = channels.filter(ch => {
       if (!includeHidden && Store.isHidden(ch.key)) return false;
       if (kind && ch.kind !== kind) return false;
-      if (group && ch.group !== group) return false;
+      if (group && String(ch.group || '').trim() !== String(group).trim()) return false;
       if (playlistId && ch.playlistId !== playlistId) return false;
       if (onlyFavorites && !Store.isFavorite(ch.key)) return false;
       if (q) {
@@ -134,7 +134,9 @@ const Library = (() => {
   }
 
   function groupChannels(groupName) {
-    return sortChannels(channels.filter(ch => ch.group === groupName && !Store.isHidden(ch.key)));
+    const target = String(groupName || '').trim();
+    if (!target) return [];
+    return sortChannels(channels.filter(ch => String(ch.group || '').trim() === target && !Store.isHidden(ch.key)));
   }
 
   function counts() {

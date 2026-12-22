@@ -82,7 +82,8 @@ const Browse = (() => {
     root.onclick = ev => {
       const chipEl = ev.target.closest('[data-act="set-group"]');
       if (chipEl) {
-        state[kind].group = chipEl.dataset.value || null;
+        const val = String(chipEl.dataset.value || '').trim();
+        state[kind].group = val || null;
         renderByKind(root, kind);
         focusChip(root, chipEl.dataset.value || '');
         return;
@@ -165,7 +166,7 @@ const Browse = (() => {
   function bindCategories(root) {
     root.onclick = ev => {
       const group = ev.target.closest('[data-group]');
-      if (group) { App.go('group', { group: group.dataset.group }); return; }
+      if (group) { App.go('group', { group: String(group.dataset.group || '').trim() }); return; }
       if (ev.target.closest('[data-act="open-playlists"]')) App.go('playlists');
     };
   }

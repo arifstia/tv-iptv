@@ -736,7 +736,22 @@ const Player = (() => {
   function openZap() {
     if (!list.length) return;
     closeEpg(); closeTracks();
-    REFS.zapList.innerHTML = list.map((ch, i) => `
+    const recents = (window.Library && Library.recent ? Library.recent() : [])
+      .filter(ch => ch && (!current || ch.key !== current.key) && list.some(x => x.key === ch.key))
+      .slice(0, 5);
+    const recentHtml = recents.length
+      ? `<div class="zap-sec-label">Terakhir ditonton</div>` + recents.map((ch, idx) => `
+      <button class="zap-item zap-recent"
+        data-focusable="true" data-zap-key="${U.escapeHtml(ch.key)}" data-focus-id="zap-rec-${idx}">
+        <span class="zap-no">${ch.chno || ''}</span>
+        <span class="zap-logo">${ch.logo ? `<img src="${U.escapeHtml(ch.logo)}" alt="">` : U.escapeHtml(U.initials(ch.title))}</span>
+        <span class="zap-body">
+          <span class="zap-name">${U.escapeHtml(ch.title)}</span>
+          ${zapSchedule(ch)}
+        </span>
+      </button>`).join('') + `<div class="zap-sec-label">Semua channel</div>`
+      : '';
+    REFS.zapList.innerHTML = recentHtml + list.map((ch, i) => `
       <button class="zap-item ${current && ch.key === current.key ? 'is-current' : ''}"
         data-focusable="true" data-zap-key="${U.escapeHtml(ch.key)}" data-focus-id="zap-${i}">
         <span class="zap-no">${ch.chno || ''}</span>

@@ -94,7 +94,7 @@ const SettingsView = (() => {
         ], 'Channel yang grupnya dikunci akan meminta PIN saat dibuka.')}
 
           ${section('Tentang', [
-          row('about', 'TV IPTV samsung tizen', 'Versi 2.2.9 · by ar_sep', ''),
+          row('about', 'TV IPTV samsung tizen', 'Versi 2.3.1 · by ar_sep', ''),
         ], `Pemutar: ${Player.backendName()} · ${screen.width}×${screen.height}${Player.lastTuning().length ? ' · Tuning aktif: ' + Player.lastTuning().join(', ') : ''}`)}
         </div>
       </div>`);
@@ -491,7 +491,7 @@ const SettingsView = (() => {
     const counts = Library.counts();
     UI.open({
       title: 'TV IPTV samsung tizen',
-      subtitle: 'Versi 2.2.9 · by ar_sep',
+      subtitle: 'Versi 2.3.1 · by ar_sep',
       html: `<div class="about-grid">
         <div><span>Model TV</span><b>${V.esc(model)}</b></div>
         <div><span>Resolusi</span><b>${screen.width}×${screen.height}</b></div>

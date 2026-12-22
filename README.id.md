@@ -6,7 +6,7 @@ by: ar_sep
 
 Aplikasi IPTV untuk Samsung Smart TV (Tizen Web App). Bisa dipasang sebagai paket `.wgt`.
 
-Versi saat ini: **2.2.9** · [Changelog](CHANGELOG.md) · [![Lisensi: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
+Versi saat ini: **2.3.1** · [Changelog](CHANGELOG.md) · [![Lisensi: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 
 Repo: https://github.com/arifstia/tv-iptv  
 Rilis: https://github.com/arifstia/tv-iptv/releases
@@ -29,6 +29,8 @@ Rilis: https://github.com/arifstia/tv-iptv/releases
 
 ## Apa yang baru di 2.2.x
 
+- **2.3.1**: perbaikan filter kategori/group (chip group, pencocokan group, channel tersembunyi).
+- **2.3.0**: channel terakhir ditonton di daftar zap dan preview acara di EPG.
 - **2.2.9**: perbaikan fokus sidebar/baris, bagian EPG & Data di Pengaturan, preset UI modern flat, scrollbar disembunyikan, konfirmasi tombol EXIT, dan parser XMLTV lebih cepat.
 
 - **Pengingat acara EPG**: tombol *Ingatkan* di detail program, penanda di blok

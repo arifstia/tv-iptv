@@ -72,8 +72,10 @@ const EpgView = (() => {
           const width = Math.max(((e - s) / (end - start)) * 100, 0.6);
           const live = p.s <= Date.now() && Date.now() < p.e;
           const reminded = p.s > Date.now() && window.Reminder && Reminder.has(ch.key, p.s);
+          const timeStr = `${U.fmtTime(new Date(p.s))}–${U.fmtTime(new Date(p.e))}`;
           return `<button class="epg-prog ${live ? 'is-live' : ''} ${reminded ? 'has-reminder' : ''}" data-focusable="true"
             data-prog="${V.esc(ch.key)}|${p.s}" style="left:${left}%;width:${width}%"
+            data-epg-ch="${V.esc(ch.title)}" data-epg-title="${V.esc(p.t)}" data-epg-time="${V.esc(timeStr)}" data-epg-desc="${V.esc((p.d || '').slice(0, 220))}"
             data-focus-id="prog-${V.esc(ch.key)}-${p.s}">
             <span class="p-title">${V.esc(p.t)}</span>
             <span class="p-time">${U.fmtTime(new Date(p.s))}</span>
@@ -110,6 +112,7 @@ const EpgView = (() => {
         <button class="chip ${state.showAll ? 'is-active' : ''}" data-focusable="true" data-act="epg-all">Semua channel (${total})</button>
       </div>
       ${list.length ? `
+      <div class="epg-preview" id="epg-preview"><span class="epg-prev-meta">Arahkan fokus ke acara untuk melihat detail</span></div>
       <div class="epg-table" style="--hours:${hours}">
         ${ruler(start, hours)}
         <div class="epg-body" id="epg-body">
@@ -122,6 +125,16 @@ const EpgView = (() => {
       ` : V.empty({ icon: '🗓', title: 'Tidak ada channel', text: 'Kategori ini belum punya channel dengan EPG.' })}`);
 
     root.onclick = onClick;
+    root.onfocusin = ev => {
+      const btn = ev.target && ev.target.closest && ev.target.closest('.epg-prog');
+      const box = document.getElementById('epg-preview');
+      if (!btn || !box) return;
+      const t = btn.getAttribute('data-epg-title') || '';
+      const chName = btn.getAttribute('data-epg-ch') || '';
+      const tm = btn.getAttribute('data-epg-time') || '';
+      const desc = btn.getAttribute('data-epg-desc') || '';
+      box.innerHTML = `<div class="epg-prev-top"><strong>${V.esc(t)}</strong><span class="epg-prev-meta">${V.esc(chName)} · ${V.esc(tm)}</span></div>${desc ? `<p class="epg-prev-desc">${V.esc(desc)}</p>` : ''}`;
+    };
     if (list.length) {
       const current = root.querySelector('.epg-prog.is-live');
       if (current) Focus.focus(current, { scroll: false });

@@ -50,6 +50,8 @@ by [ar_sep](https://github.com/arifstia) · GPL-3.0 · © 2026
 
 ## 🆕 What's new in 2.2.x
 
+- **2.3.1** - category/group filtering fixes (group chips, exact group match, hidden channels).
+- **2.3.0** - recently watched channels in the zap list and a programme preview in the EPG guide.
 - **2.2.9** - sidebar/row focus fix, EPG & Data sections in Settings, modern flat UI preset, hidden scrollbars, EXIT key confirmation and a faster XMLTV parser.
 - **EPG programme reminders** - a *Remind me* button in the programme details, a marker on the schedule block, a toast 5 minutes before the programme starts, then a **Watch now / Later** prompt when it begins. Reminders stay active while the app is open.
 - **Stream info** - the **Info** button on the player bar or the **BLUE** key on the remote. Shows resolution, codec, bitrate, FPS, buffer and frame drops.

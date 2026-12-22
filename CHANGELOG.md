@@ -5,6 +5,19 @@ All notable changes to TV IPTV are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.3.1] - 2026-12-22
+
+### Fixed
+
+- Category/group filtering: group chips open the matching group page, channels are filtered by their exact group, and hidden channels are excluded.
+
+## [2.3.0] - 2026-12-22
+
+### Added
+
+- Recently watched channels in the player zap list.
+- Programme preview in the EPG guide when a programme is focused.
+
 ## [2.2.9] - 2026-12-22
 
 ### Fixed

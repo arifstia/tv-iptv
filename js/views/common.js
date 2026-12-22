@@ -192,7 +192,7 @@ const V = (() => {
 
   function chip(label, { active = false, act = '', value = '', icon = '' } = {}) {
     return `<button class="chip ${active ? 'is-active' : ''}" data-focusable="true"
-      ${act ? `data-act="${esc(act)}"` : ''} ${value ? `data-value="${esc(value)}"` : ''}>${icon ? `<span>${icon}</span>` : ''}${esc(label)}</button>`;
+      ${act ? `data-act="${esc(act)}"` : ''} data-value="${esc(value)}">${icon ? `<span>${icon}</span>` : ''}${esc(label)}</button>`;
   }
 
   function sectionHead(title, sub = '', action = '') {

@@ -132,6 +132,8 @@ const HomeView = (() => {
 
   function bind(root) {
     root.onclick = ev => {
+      const grp = ev.target.closest('[data-group]');
+      if (grp) { App.go('group', { group: grp.dataset.group }); return; }
       const view = ev.target.closest('[data-view]');
       if (view) { App.go(view.dataset.view); return; }
       const act = ev.target.closest('[data-act]');
