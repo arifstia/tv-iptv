@@ -57,7 +57,7 @@ const HomeView = (() => {
 
     const stats = [
       V.stat('Channel', String(counts.live)),
-      V.stat('Film & Series', String(counts.movie + counts.series)),
+      (counts.movie + counts.series) > 0 ? V.stat('Film & Series', String(counts.movie + counts.series)) : '',
       V.stat('Kategori', String(counts.groups)),
       V.stat('Playlist aktif', String(playlists.filter(p => p.enabled).length)),
     ].join('');

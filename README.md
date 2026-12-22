@@ -6,7 +6,7 @@ by: ar_sep
 
 An IPTV app for Samsung Smart TV (Tizen Web App), shipped as a `.wgt` package.
 
-Current version: **2.2.1** · [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
+Current version: **2.2.9** · [Changelog](CHANGELOG.md) · [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 
 Repo: https://github.com/arifstia/tv-iptv  
 Releases: https://github.com/arifstia/tv-iptv/releases
@@ -28,6 +28,8 @@ Releases: https://github.com/arifstia/tv-iptv/releases
 | ![Settings](docs/screenshots/en/settings.jpg) | ![Colour themes](docs/screenshots/en/themes.jpg) |
 
 ## What's new in 2.2.x
+
+- **2.2.9**: sidebar/row focus fix, EPG & Data sections in Settings, modern flat UI preset, hidden scrollbars, EXIT key confirmation and a faster XMLTV parser.
 
 - **EPG programme reminders**: a *Remind me* button in the programme details, a
   marker on the schedule block, a toast 5 minutes before the programme starts,
@@ -118,12 +120,19 @@ python3 tools/sign-wgt.py \
 
 ## Installing on a Samsung Smart TV (Tizen)
 
-1. Enable **Developer Mode** on the TV (a Samsung Account must be signed in).
-   On newer TVs: Apps → *App Settings* → type `12345` (or the Developer Mode
-   flow for your model) → turn on Developer Mode → enter the developer PC's IP →
-   restart the TV.
-2. Make sure the TV and the computer are on the same network.
-3. Install through SDB:
+First enable **Developer Mode** on the TV (a Samsung Account must be signed in).
+On newer TVs: Apps → *App Settings* → type `12345` → turn on Developer Mode →
+enter the IP of the computer that will install the app → restart the TV. Keep the
+TV and the computer on the same network.
+
+### Option A - Apps2Samsung (recommended, one click)
+
+[Apps2Samsung](https://github.com/Apps2Samsung/Apps2Samsung) is a one-click
+sideloader for Samsung Tizen TVs. Install it on your phone or computer, open it,
+pick your TV, choose the `TV-IPTV.wgt` file and press **Install**. It creates the
+Samsung signing certificate for you.
+
+### Option B - Manual (SDB / Tizen CLI)
 
 ```bash
 sdb connect <TV_IP>:26101
@@ -139,7 +148,7 @@ sdb shell "0 was_execute TvIptv2026.tvapp"
 > `sdb install` only handles `.tpk` packages. For `.wgt`, use `vd_appinstall`
 > as shown above.
 
-4. Launch the app from the TV's home screen.
+Finally, launch the app from the TV's home screen.
 
 ## Initial setup
 

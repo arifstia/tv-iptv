@@ -228,13 +228,15 @@ const Focus = (() => {
       if (res !== null) return res;
     }
 
-    const c = centerOf(current);
+    const cr = current.getBoundingClientRect();
+    const c = { x: cr.left + cr.width / 2, y: cr.top + cr.height / 2 };
     let best = null;
     let bestScore = Infinity;
 
     for (const el of list) {
       if (el === current) continue;
-      const n = centerOf(el);
+      const er = el.getBoundingClientRect();
+      const n = { x: er.left + er.width / 2, y: er.top + er.height / 2 };
       const dx = n.x - c.x;
       const dy = n.y - c.y;
 
@@ -243,6 +245,18 @@ const Focus = (() => {
         : direction === 'UP' ? -dy
         : dy;
       if (primary < 2) continue;
+
+      // Untuk gerak horizontal (LEFT/RIGHT), hanya pertimbangkan elemen di baris yang sama
+      // agar tombol/chip yang lebih sempit di baris atas/bawah tidak membajak fokus ke sidebar.
+      if (direction === 'LEFT' || direction === 'RIGHT') {
+        const overlapY = Math.min(cr.bottom, er.bottom) - Math.max(cr.top, er.top);
+        const minRowTol = Math.min(cr.height, er.height) * 0.45;
+        if (overlapY <= 0 && Math.abs(dy) > Math.max(cr.height, er.height) * 0.55) continue;
+        if (overlapY < minRowTol && Math.abs(dy) > cr.height * 0.75) continue;
+        // Untuk LEFT, tolak elemen yang tepi kirinya tidak berada di kiri elemen sekarang (kecuali benar-benar tumpang tindih horizontal)
+        if (direction === 'LEFT' && er.right > cr.left + 20) continue;
+        if (direction === 'RIGHT' && er.left < cr.right - 20) continue;
+      }
 
       const cross = (direction === 'LEFT' || direction === 'RIGHT') ? Math.abs(dy) : Math.abs(dx);
       // Utamakan yang sejajar; hukuman besar kalau sudutnya terlalu melebar.
@@ -266,10 +280,19 @@ const Focus = (() => {
       if (canY || canX) {
         const er = el.getBoundingClientRect();
         const pr = p.getBoundingClientRect();
-        const padTop = parseFloat(st.scrollPaddingTop) || 12;
+        const padY = Math.max(parseFloat(st.scrollPaddingTop) || 0, 56);
         if (canY) {
-          if (er.top < pr.top + padTop) p.scrollTop -= (pr.top + padTop - er.top);
-          else if (er.bottom > pr.bottom - padTop) p.scrollTop += (er.bottom - pr.bottom + padTop);
+          const absTop = (er.top - pr.top) + p.scrollTop;
+          const absBot = (er.bottom - pr.top) + p.scrollTop;
+          if ((el.closest && el.closest('.hero')) || absTop < 260) {
+            p.scrollTop = 0;
+          } else if (p.scrollHeight - absBot < 220) {
+            p.scrollTop = p.scrollHeight;
+          } else if (er.top < pr.top + padY) {
+            p.scrollTop -= (pr.top + padY - er.top);
+          } else if (er.bottom > pr.bottom - padY) {
+            p.scrollTop += (er.bottom - pr.bottom + padY);
+          }
         }
         if (canX) {
           if (er.left < pr.left + 12) p.scrollLeft -= (pr.left + 12 - er.left);

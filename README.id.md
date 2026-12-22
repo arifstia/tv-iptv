@@ -6,7 +6,7 @@ by: ar_sep
 
 Aplikasi IPTV untuk Samsung Smart TV (Tizen Web App). Bisa dipasang sebagai paket `.wgt`.
 
-Versi saat ini: **2.2.1** · [![Lisensi: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
+Versi saat ini: **2.2.9** · [Changelog](CHANGELOG.md) · [![Lisensi: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 
 Repo: https://github.com/arifstia/tv-iptv  
 Rilis: https://github.com/arifstia/tv-iptv/releases
@@ -28,6 +28,8 @@ Rilis: https://github.com/arifstia/tv-iptv/releases
 | ![Pengaturan](docs/screenshots/settings.jpg) | ![Tema warna](docs/screenshots/themes.jpg) |
 
 ## Apa yang baru di 2.2.x
+
+- **2.2.9**: perbaikan fokus sidebar/baris, bagian EPG & Data di Pengaturan, preset UI modern flat, scrollbar disembunyikan, konfirmasi tombol EXIT, dan parser XMLTV lebih cepat.
 
 - **Pengingat acara EPG**: tombol *Ingatkan* di detail program, penanda di blok
   jadwal, toast 5 menit sebelum acara, lalu dialog **Tonton sekarang / Nanti**
@@ -116,12 +118,19 @@ python3 tools/sign-wgt.py \
 
 ## Pasang ke Samsung Smart TV (Tizen)
 
-1. Nyalakan **Developer Mode** di TV (Samsung Account harus login).
-   Di TV baru: Apps → masuk ke *App Settings* → ketik `12345` (atau alur
-   Developer Mode sesuai model) → nyalakan Developer Mode → isi IP komputer
-   pengembang → restart TV.
-2. Pastikan TV dan komputer satu jaringan.
-3. Install lewat SDB:
+Aktifkan dulu **Developer Mode** di TV (Samsung Account harus login).
+Di TV baru: Apps → masuk ke *App Settings* → ketik `12345` → nyalakan Developer
+Mode → isi IP komputer yang akan memasang aplikasi → restart TV. Pastikan TV dan
+komputer satu jaringan.
+
+### Opsi A - Apps2Samsung (disarankan, sekali klik)
+
+[Apps2Samsung](https://github.com/Apps2Samsung/Apps2Samsung) adalah sideloader
+sekali klik untuk Samsung Tizen TV. Pasang di HP atau komputer, buka, pilih TV,
+pilih file `TV-IPTV.wgt`, lalu tekan **Install**. Sertifikat Samsung dibuat
+otomatis.
+
+### Opsi B - Manual (SDB / Tizen CLI)
 
 ```bash
 sdb connect <IP_TV>:26101
@@ -137,7 +146,7 @@ sdb shell "0 was_execute TvIptv2026.tvapp"
 > `sdb install` hanya untuk paket `.tpk`. Untuk `.wgt` gunakan `vd_appinstall`
 > seperti contoh di atas.
 
-4. Jalankan aplikasi dari layar utama TV.
+Terakhir, jalankan aplikasi dari layar utama TV.
 
 ## Konfigurasi awal
 

@@ -14,7 +14,7 @@ const SettingsView = (() => {
   }
 
   function section(title, rows, note = '') {
-    return `<section class="set-section"><h3>${V.esc(title)}</h3>${note ? `<p class="set-note">${V.esc(note)}</p>` : ''}<div class="set-rows">${rows}</div></section>`;
+    return `<section class="set-section"><h3>${V.esc(title)}</h3>${note ? `<p class="set-note">${V.esc(note)}</p>` : ''}<div class="set-rows">${rows.join('')}</div></section>`;
   }
 
   const onOff = value => `<span class="pill ${value ? 'pill-on' : ''}">${value ? 'Aktif' : 'Nonaktif'}</span>`;
@@ -30,8 +30,8 @@ const SettingsView = (() => {
     V.mount(root, `
       ${V.stickyHeader(`<div><h1>Pengaturan</h1><p>Semua opsi di sini aktif dipakai aplikasi</p></div>`)}
       <div class="settings-grid">
-
-        ${section('Pemutaran', [
+        <div class="set-col">
+          ${section('Pemutaran', [
           row('toggle-reconnect', 'Sambung ulang otomatis', 'Coba lagi saat stream terputus', onOff(s.autoReconnect)),
           row('retry-count', 'Jumlah percobaan ulang', 'Sebelum menampilkan error', `${s.retryCount}×`),
           row('buffer-profile', 'Profil buffering', 'Cepat mulai atau stabil di koneksi lemah', V.esc(profileLabel(s.bufferProfile))),
@@ -42,15 +42,31 @@ const SettingsView = (() => {
           row('aspect', 'Rasio layar', 'Cara video mengisi layar', V.esc(s.aspect === 'fit' ? 'Fit (letterbox)' : s.aspect === 'fill' ? 'Penuh (crop)' : s.aspect)),
         ])}
 
-        ${section('Tampilan', [
+          ${section('EPG', [
+          row('epg-sources', 'Sumber EPG', epgSrc.length ? `${epgSrc.length} aktif` : 'Belum ada', ''),
+          row('epg-refresh', 'Perbarui EPG', epgSrc.length ? 'Unduh ulang XMLTV' : 'Tambahkan sumber dulu', ''),
+          row('epg-hours', 'Jendela timeline', 'Lebar waktu di EPG Guide', `${s.epgGridHours} jam`),
+          row('epg-map', 'Pemetaan channel', `${mapped} dari ${counts.total} terpetakan`, ''),
+        ], 'Status channel: EPG tersedia, tanpa info program, atau belum terpetakan.')}
+
+          ${section('Data', [
+          row('backup', 'Ekspor backup', 'Simpan pengaturan & daftar channel', ''),
+          row('restore', 'Impor backup', 'Dari penyimpanan TV atau backup internal', ''),
+          row('storage', 'Penyimpanan', 'Cache channel & EPG', V.esc(root.__storageLabel || '—')),
+          row('clear-cache', 'Bersihkan cache', 'Channel & EPG akan diunduh ulang', ''),
+          row('reset', 'Reset aplikasi', 'Hapus semua pengaturan & playlist', '', ''),
+        ])}
+        </div>
+        <div class="set-col">
+          ${section('Tampilan', [
           row('language', 'Bahasa', 'Bahasa tampilan aplikasi', s.lang === 'en' ? 'English' : 'Bahasa Indonesia'),
           row('startup', 'Halaman awal', 'Saat aplikasi dibuka', V.esc(startupLabel(s.startup))),
           row('text-size', 'Ukuran teks', 'Besar kecilnya tulisan di seluruh aplikasi', V.esc(Theme.sizeLabel(s.textSize))),
           row('toggle-numbers', 'Tampilkan nomor channel', 'Nomor dari tvg-chno bila ada', onOff(s.showChannelNumbers)),
-          row('toggle-motion', 'Kurangi animasi', 'Untuk TV yang terasa lambat', onOff(s.reduceMotion)),
+          row('toggle-motion', 'Mode ringan', 'Matikan animasi & efek berat untuk TV lambat', onOff(s.reduceMotion)),
         ])}
 
-        <section class="set-section">
+          <section class="set-section">
           <h3>Tema warna</h3>
           <p class="set-note">Pilih palet aksen. Berlaku langsung di seluruh aplikasi.</p>
           <div class="theme-picker">
@@ -64,37 +80,23 @@ const SettingsView = (() => {
           </div>
         </section>
 
-        ${section('Playlist', [
+          ${section('Playlist', [
           row('open-playlists', 'Kelola playlist', `${pl.length} playlist · ${counts.total} channel`, ''),
           row('refresh-playlists', 'Perbarui semua playlist', pl.length ? 'Unduh ulang sekarang' : 'Belum ada playlist', ''),
           row('toggle-autopl', 'Perbarui otomatis', 'Saat aplikasi dibuka', onOff(s.autoUpdatePlaylists)),
           row('refresh-hours', 'Interval pembaruan', 'Seberapa sering playlist diambil ulang', `${s.playlistRefreshHours} jam`),
         ])}
 
-        ${section('EPG', [
-          row('epg-sources', 'Sumber EPG', epgSrc.length ? `${epgSrc.length} aktif` : 'Belum ada', ''),
-          row('epg-refresh', 'Perbarui EPG', epgSrc.length ? 'Unduh ulang XMLTV' : 'Tambahkan sumber dulu', ''),
-          row('epg-hours', 'Jendela timeline', 'Lebar waktu di EPG Guide', `${s.epgGridHours} jam`),
-          row('epg-map', 'Pemetaan channel', `${mapped} dari ${counts.total} terpetakan`, ''),
-        ], 'Status channel: EPG tersedia, tanpa info program, atau belum terpetakan.')}
-
-        ${section('Keamanan (Parental Control)', [
+          ${section('Keamanan (Parental Control)', [
           row('parental-toggle', 'Kunci konten', 'PIN diperlukan untuk channel terkunci', onOff(parental.enabled)),
           row('parental-pin', parental.hash ? 'Ubah PIN' : 'Buat PIN', 'PIN disimpan sebagai hash, bukan teks', ''),
           row('parental-groups', 'Kategori terkunci', `${(parental.lockedGroups || []).length} kategori`, ''),
         ], 'Channel yang grupnya dikunci akan meminta PIN saat dibuka.')}
 
-        ${section('Data', [
-          row('backup', 'Ekspor backup', 'Simpan pengaturan & daftar channel', ''),
-          row('restore', 'Impor backup', 'Dari penyimpanan TV atau backup internal', ''),
-          row('storage', 'Penyimpanan', 'Cache channel & EPG', V.esc(root.__storageLabel || '—')),
-          row('clear-cache', 'Bersihkan cache', 'Channel & EPG akan diunduh ulang', ''),
-          row('reset', 'Reset aplikasi', 'Hapus semua pengaturan & playlist', '', ''),
-        ])}
-
-        ${section('Tentang', [
-          row('about', 'TV IPTV samsung tizen', 'Versi 2.2.1 · by ar_sep', ''),
+          ${section('Tentang', [
+          row('about', 'TV IPTV samsung tizen', 'Versi 2.2.9 · by ar_sep', ''),
         ], `Pemutar: ${Player.backendName()} · ${screen.width}×${screen.height}${Player.lastTuning().length ? ' · Tuning aktif: ' + Player.lastTuning().join(', ') : ''}`)}
+        </div>
       </div>`);
 
     root.onclick = onClick;
@@ -489,7 +491,7 @@ const SettingsView = (() => {
     const counts = Library.counts();
     UI.open({
       title: 'TV IPTV samsung tizen',
-      subtitle: 'Versi 2.2.1 · by ar_sep',
+      subtitle: 'Versi 2.2.9 · by ar_sep',
       html: `<div class="about-grid">
         <div><span>Model TV</span><b>${V.esc(model)}</b></div>
         <div><span>Resolusi</span><b>${screen.width}×${screen.height}</b></div>

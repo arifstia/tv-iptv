@@ -1,47 +1,68 @@
 /**
- * xmltv.js — parser XMLTV untuk file besar (5–50 MB).
- * - Atribut dibaca tanpa bergantung urutan (start/stop/channel).
- * - Entity & CDATA didekode.
+ * xmltv.js — parser XMLTV teroptimasi untuk file besar (5–50 MB) di Samsung Tizen TV.
+ * - Semua regex dikompilasi sekali di luar loop (menghemat GC & CPU di TV).
+ * - Mendukung atribut kutip ganda ("...") maupun tunggal ('...').
  * - Waktu tanpa offset dianggap Asia/Jakarta (+0700).
+ * - Secara default memangkas jadwal yang sudah lewat > 6 jam atau > 72 jam ke depan
+ *   (kirim { keepAll: true } bila ingin menyimpan seluruh riwayat).
  * - Indeks per channel + pencarian biner "sekarang".
  */
 const XMLTV = (() => {
   const DEFAULT_OFFSET_MIN = 7 * 60;
+  const HOUR_MS = 3600000;
 
-  function parseTime(value) {
-    if (!value) return null;
-    const m = String(value).trim().match(
-      /^(\d{4})(\d{2})(\d{2})(\d{2})?(\d{2})?(\d{2})?\s*(?:([+-])(\d{2}):?(\d{2}))?/
-    );
-    if (!m) return null;
+  const RE_TIME = /^(\d{4})(\d{2})(\d{2})(\d{2})?(\d{2})?(\d{2})?\s*(?:([+-])(\d{2}):?(\d{2}))?/;
+  const RE_ID = /\bid\s*=\s*(?:"([^"]*)"|'([^']*)')/i;
+  const RE_START = /\bstart\s*=\s*(?:"([^"]*)"|'([^']*)')/i;
+  const RE_STOP = /\bstop\s*=\s*(?:"([^"]*)"|'([^']*)')/i;
+  const RE_CHANNEL = /\bchannel\s*=\s*(?:"([^"]*)"|'([^']*)')/i;
+  const RE_DISPLAY_NAME = /<display-name(?:\s[^>]*)?>([\s\S]*?)<\/display-name>/gi;
+  const RE_ICON = /<icon[^>]*\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)')/i;
+  const RE_TITLE = /<title(?:\s[^>]*)?>([\s\S]*?)<\/title>/i;
+  const RE_DESC = /<desc(?:\s[^>]*)?>([\s\S]*?)<\/desc>/i;
+  const RE_CATEGORY = /<category(?:\s[^>]*)?>([\s\S]*?)<\/category>/gi;
+  const RE_EPISODE = /<episode-num[^>]*system\s*=\s*(?:"(?:xmltv_ns|onscreen)"|'(?:xmltv_ns|onscreen)')[^>]*>([\s\S]*?)<\/episode-num>/i;
+
+  function parseTimeMs(value) {
+    if (!value) return NaN;
+    const m = RE_TIME.exec(String(value).trim());
+    if (!m) return NaN;
     const y = +m[1], mo = +m[2] - 1, d = +m[3];
     const h = +(m[4] || 0), mi = +(m[5] || 0), s = +(m[6] || 0);
     let offset = DEFAULT_OFFSET_MIN;
     if (m[7]) {
       offset = (+m[8] * 60 + +m[9]) * (m[7] === '-' ? -1 : 1);
     }
-    const utc = Date.UTC(y, mo, d, h, mi, s) - offset * 60000;
-    const date = new Date(utc);
+    return Date.UTC(y, mo, d, h, mi, s) - offset * 60000;
+  }
+
+  function parseTime(value) {
+    const ms = parseTimeMs(value);
+    if (Number.isNaN(ms)) return null;
+    const date = new Date(ms);
     return Number.isNaN(date.getTime()) ? null : date;
   }
 
-  function attr(tag, name) {
-    const re = new RegExp(`${name}\\s*=\\s*"([^"]*)"`, 'i');
-    const m = tag.match(re);
-    return m ? U.decodeEntities(m[1]) : '';
+  function pickAttr(tag, re) {
+    const m = re.exec(tag);
+    if (!m) return '';
+    return U.decodeEntities(m[1] != null ? m[1] : m[2] || '');
   }
 
-  function tagText(block, tagName) {
-    const re = new RegExp(`<${tagName}(?:\\s[^>]*)?>([\\s\\S]*?)</${tagName}>`, 'i');
-    const m = block.match(re);
-    return m ? U.stripTags(m[1]) : '';
-  }
+  function parse(text, opts = {}) {
+    const maxPrograms = opts.maxPrograms > 0 ? opts.maxPrograms : 120000;
+    const keepAll = opts.keepAll === true;
+    const pastHours = opts.pastHours != null ? opts.pastHours : 6;
+    const futureHours = opts.futureHours != null ? opts.futureHours : 72;
+    const nowMs = opts.nowMs != null ? opts.nowMs : Date.now();
+    const minEndMs = nowMs - pastHours * HOUR_MS;
+    const maxStartMs = nowMs + futureHours * HOUR_MS;
 
-  function parse(text, { maxPrograms = 200000 } = {}) {
     const source = String(text || '');
     const channels = [];
     const programmes = [];
     const seenChannel = new Set();
+    let droppedExpired = 0;
 
     // ---- Channels ----
     let pos = 0;
@@ -53,18 +74,17 @@ const XMLTV = (() => {
       if (tagEnd < 0 || close < 0) break;
       const openTag = source.slice(start, tagEnd + 1);
       const inner = source.slice(tagEnd + 1, close);
-      const id = attr(openTag, 'id');
+      const id = pickAttr(openTag, RE_ID);
       if (id && !seenChannel.has(id)) {
         seenChannel.add(id);
         const names = [];
-        const re = /<display-name(?:\s[^>]*)?>([\s\S]*?)<\/display-name>/gi;
+        RE_DISPLAY_NAME.lastIndex = 0;
         let m;
-        while ((m = re.exec(inner)) !== null) {
+        while ((m = RE_DISPLAY_NAME.exec(inner)) !== null) {
           const name = U.stripTags(m[1]);
           if (name) names.push(name);
         }
-        const iconMatch = inner.match(/<icon[^>]*\bsrc\s*=\s*"([^"]*)"/i);
-        channels.push({ id, names, icon: iconMatch ? U.decodeEntities(iconMatch[1]) : '' });
+        channels.push({ id, names, icon: pickAttr(inner, RE_ICON) });
       }
       pos = close + 10;
     }
@@ -78,35 +98,42 @@ const XMLTV = (() => {
       const close = source.indexOf('</programme>', tagEnd);
       if (tagEnd < 0 || close < 0) break;
       const openTag = source.slice(start, tagEnd + 1);
-      const inner = source.slice(tagEnd + 1, close);
-
-      const startAt = parseTime(attr(openTag, 'start'));
-      const stopAt = parseTime(attr(openTag, 'stop'));
-      const channelId = attr(openTag, 'channel');
-
-      if (startAt && channelId) {
-        const title = tagText(inner, 'title');
-        if (title) {
-          const desc = tagText(inner, 'desc').slice(0, 600);
-          const categories = [];
-          const cre = /<category(?:\s[^>]*)?>([\s\S]*?)<\/category>/gi;
-          let cm;
-          while ((cm = cre.exec(inner)) !== null) {
-            const cat = U.stripTags(cm[1]);
-            if (cat && categories.length < 3) categories.push(cat);
+      const startMs = parseTimeMs(pickAttr(openTag, RE_START));
+      if (!Number.isNaN(startMs)) {
+        const stopMsRaw = parseTimeMs(pickAttr(openTag, RE_STOP));
+        const stopMs = Number.isNaN(stopMsRaw) ? startMs + HOUR_MS : stopMsRaw;
+        if (!keepAll && (stopMs < minEndMs || startMs > maxStartMs)) {
+          droppedExpired++;
+          pos = close + 12;
+          continue;
+        }
+        const channelId = pickAttr(openTag, RE_CHANNEL);
+        if (channelId) {
+          const inner = source.slice(tagEnd + 1, close);
+          const titleMatch = RE_TITLE.exec(inner);
+          const title = titleMatch ? U.stripTags(titleMatch[1]) : '';
+          if (title) {
+            const descMatch = RE_DESC.exec(inner);
+            const desc = descMatch ? U.stripTags(descMatch[1]).slice(0, 600) : '';
+            const categories = [];
+            RE_CATEGORY.lastIndex = 0;
+            let cm;
+            while ((cm = RE_CATEGORY.exec(inner)) !== null) {
+              const cat = U.stripTags(cm[1]);
+              if (cat && categories.length < 3) categories.push(cat);
+            }
+            const epMatch = RE_EPISODE.exec(inner);
+            programmes.push({
+              c: channelId,
+              s: startMs,
+              e: stopMs,
+              t: title,
+              d: desc,
+              g: categories,
+              ep: epMatch ? U.stripTags(epMatch[1]) : '',
+              i: pickAttr(inner, RE_ICON),
+            });
           }
-          const epMatch = inner.match(/<episode-num[^>]*system="(?:xmltv_ns|onscreen)"[^>]*>([\s\S]*?)<\/episode-num>/i);
-          const iconMatch = inner.match(/<icon[^>]*\bsrc\s*=\s*"([^"]*)"/i);
-          programmes.push({
-            c: channelId,
-            s: startAt.getTime(),
-            e: stopAt ? stopAt.getTime() : startAt.getTime() + 3600000,
-            t: title,
-            d: desc,
-            g: categories,
-            ep: epMatch ? U.stripTags(epMatch[1]) : '',
-            i: iconMatch ? U.decodeEntities(iconMatch[1]) : '',
-          });
         }
       }
       pos = close + 12;
@@ -119,6 +146,7 @@ const XMLTV = (() => {
       stats: {
         channels: channels.length,
         programmes: programmes.length,
+        droppedExpired,
         truncated: programmes.length >= maxPrograms,
       },
     };
@@ -126,7 +154,8 @@ const XMLTV = (() => {
 
   function buildIndex(programmes) {
     const index = new Map();
-    for (const p of programmes) {
+    for (let i = 0; i < programmes.length; i++) {
+      const p = programmes[i];
       let arr = index.get(p.c);
       if (!arr) { arr = []; index.set(p.c, arr); }
       arr.push(p);

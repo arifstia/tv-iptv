@@ -13,12 +13,12 @@ const Keys = (() => {
     33: 'PG_UP', 34: 'PG_DOWN',
     36: 'HOME', 35: 'END',
     403: 'RED', 404: 'GREEN', 405: 'YELLOW', 406: 'BLUE',
-    457: 'INFO', 458: 'GUIDE', 10221: 'CAPTION',
+    457: 'INFO', 458: 'GUIDE', 10221: 'CAPTION', 10182: 'EXIT',
   };
   // Nama tombol Tizen (ev.key) untuk remote yang tidak mengirim keyCode di atas.
   const KEY_NAMES = {
     ColorF0Red: 'RED', ColorF1Green: 'GREEN', ColorF2Yellow: 'YELLOW', ColorF3Blue: 'BLUE',
-    Info: 'INFO', Guide: 'GUIDE', Caption: 'CAPTION',
+    Info: 'INFO', Guide: 'GUIDE', Caption: 'CAPTION', Exit: 'EXIT',
   };
   for (let d = 0; d <= 9; d++) CODES[48 + d] = `DIGIT_${d}`;
 
@@ -57,6 +57,7 @@ const Keys = (() => {
     if (/^[0-9]$/.test(ev.key || '')) return `DIGIT_${ev.key}`;
     if (KEY_NAMES[ev.key]) return KEY_NAMES[ev.key];
     if (ev.keyCode === 10009) return 'BACK';
+    if (ev.keyCode === 10182) return 'EXIT';
     return CODES[ev.keyCode] || null;
   }
 
@@ -72,7 +73,7 @@ const Keys = (() => {
     const editing = tag === 'INPUT' || tag === 'TEXTAREA' || (ev.target && ev.target.isContentEditable);
     const softInput = ev.target && ev.target.getAttribute && ev.target.getAttribute('data-tv-input') === 'true';
     const arrow = action === 'UP' || action === 'DOWN' || action === 'LEFT' || action === 'RIGHT';
-    if (editing && action !== 'BACK' && !(softInput && arrow)) return;
+    if (editing && action !== 'BACK' && action !== 'EXIT' && !(softInput && arrow)) return;
 
     const payload = {
       action,

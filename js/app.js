@@ -314,6 +314,12 @@ const App = (() => {
     Keys.on(payload => {
       const { action } = payload;
 
+      if (action === 'EXIT') {
+        if (UI.isOpen()) UI.close();
+        if (Player.isActive()) exitPlayer();
+        confirmExit();
+        return true;
+      }
       if (Player.isActive()) {
         if (Player.handleKey(payload)) return true;
         return navigate(action);
