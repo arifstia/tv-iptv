@@ -9,7 +9,7 @@
 - Chromium headless + server lokal dipakai untuk uji UI dan screenshot
 - TV uji: **Samsung UA50UE100FKXXD**, Tizen 10.0, Chromium 130, 1920×1080
 - TV uji: `192.168.1.5:26101` (sdb), app id `TvIptv2026.tvapp`
-- Versi aplikasi saat ini: **2.2.1**
+- Versi aplikasi saat ini: **2.3.1**
 
 ## Phase (urutan eksekusi)
 - [x] PHASE 1 — RESEARCH: environment, API capability, sample data
@@ -31,6 +31,8 @@
 - [x] PHASE 17 — PERSONALISASI: 6 tema warna, 4 ukuran teks, bahasa Indonesia/English, ikon baru
 - [x] PHASE 18 — QA & RILIS 2.2.1: uji headless, build, install ke TV, screenshot README
 - [x] PHASE 19 — LISENSI: lisensi GPL-3.0 + bagian lisensi di README ID/EN
+- [x] PHASE 20 — POLISH 2.2.x: bagian EPG & Data di Pengaturan, perbaikan fokus spasial, UI modern flat, konfirmasi tombol EXIT, parser XMLTV lebih cepat
+- [x] PHASE 21 — FITUR 2.3.x: daftar zap terakhir ditonton, preview acara EPG, perbaikan filter kategori/group
 
 ## Hasil uji (headless Chromium + data demo)
 - Semua view render tanpa error: Home, Live, Movies, Series, Kategori, Favorit, EPG, Cari,
@@ -77,6 +79,9 @@
 - URL playlist/EPG disimpan di TV, tetapi tidak pernah dirender ke layar.
 
 ## Riwayat rilis
+- **2.3.1** — perbaikan filter kategori/group (chip group, pencocokan group, channel tersembunyi).
+- **2.3.0** — channel terakhir ditonton di daftar zap, preview acara di EPG.
+- **2.2.2–2.2.9** — bagian EPG & Data di Pengaturan, perbaikan fokus spasial, preset UI modern flat, konfirmasi tombol EXIT, parser XMLTV lebih cepat.
 - **2.2.1** — pengingat EPG, info stream, 6 tema, 4 ukuran teks, ID/EN, ikon IPTV,
   header tidak menutupi konten, screenshot README.
 - **2.2.0** — fondasi fitur personalisasi + info stream.

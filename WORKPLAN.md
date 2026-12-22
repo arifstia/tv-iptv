@@ -9,7 +9,7 @@
 - Headless Chromium + a local server used for UI tests and screenshots
 - Test TV: **Samsung UA50UE100FKXXD**, Tizen 10.0, Chromium 130, 1920×1080
 - Test TV: `192.168.1.5:26101` (sdb), app id `TvIptv2026.tvapp`
-- Current app version: **2.2.1**
+- Current app version: **2.3.1**
 
 ## Phases (execution order)
 - [x] PHASE 1 — RESEARCH: environment, API capability, sample data
@@ -31,6 +31,8 @@
 - [x] PHASE 17 — PERSONALISATION: 6 colour themes, 4 text sizes, Indonesian/English, new icon
 - [x] PHASE 18 — QA & 2.2.1 RELEASE: headless tests, build, TV install, README screenshots
 - [x] PHASE 19 — LICENSE: GPL-3.0 license + license section in the ID/EN README
+- [x] PHASE 20 — 2.2.x POLISH: Settings EPG & Data sections, spatial focus fixes, modern flat UI, EXIT key confirmation, faster XMLTV parser
+- [x] PHASE 21 — 2.3.x FEATURES: recently watched zap list, EPG programme preview, category/group filtering fixes
 
 ## Test results (headless Chromium + demo data)
 - All views render without errors: Home, Live, Movies, Series, Categories, Favourites,
@@ -81,6 +83,9 @@
 - Playlist/EPG URLs are stored on the TV but never rendered to the screen.
 
 ## Release history
+- **2.3.1** — category/group filtering fixes (group chips, exact group match, hidden channels).
+- **2.3.0** — recently watched channels in the zap list, EPG programme preview.
+- **2.2.2–2.2.9** — Settings EPG & Data sections, spatial focus fixes, modern flat UI preset, EXIT key confirmation, faster XMLTV parser.
 - **2.2.1** — EPG reminders, stream info, 6 themes, 4 text sizes, ID/EN, IPTV icon,
   headers that no longer cover content, README screenshots.
 - **2.2.0** — foundation for personalisation features + stream info.
