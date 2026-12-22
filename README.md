@@ -128,9 +128,34 @@ TV and the computer on the same network.
 ### Option A - Apps2Samsung (recommended, one click)
 
 [Apps2Samsung](https://github.com/Apps2Samsung/Apps2Samsung) is a one-click
-sideloader for Samsung Tizen TVs. Install it on your phone or computer, open it,
-pick your TV, choose the `TV-IPTV.wgt` file and press **Install**. It creates the
-Samsung signing certificate for you.
+sideloader for Samsung Tizen TVs, projectors and smart monitors. It finds the
+TV, creates the signing certificate, signs and installs the `.wgt` - no Tizen
+Studio needed. It runs on Windows, Linux, macOS, Android and iPhone, and ships a
+CLI.
+
+1. **Install Apps2Samsung** on the device that will do the install:
+   - **Windows** - `winget install Apps2Samsung.Apps2Samsung`, or the
+     `-win-x64.zip` from [Releases](https://github.com/Apps2Samsung/Apps2Samsung/releases)
+   - **Linux** - `.deb`, `.rpm`, AppImage or `.tar.gz` from Releases (x64 / ARM64)
+   - **macOS** - `-macos-arm64.dmg` or `-macos-x64.dmg` from Releases
+   - **Android** - [Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/Apps2Samsung/Apps2Samsung),
+     the F-Droid repo `https://apps2samsung.com/fdroid/repo`, or the APK from Releases
+   - **iPhone** - via [SideStore](https://docs.sidestore.io), source
+     `https://apps2samsung.com/sidestore/apps.json`
+   - **Terminal** - `apps2samsung-cli` from Releases
+2. **Get the widget** - `TV-IPTV.wgt` from the
+   [latest release](https://github.com/arifstia/tv-iptv/releases/latest), or build
+   it yourself with the signing script above.
+3. **Open Apps2Samsung**, pick your TV, choose **your own `.wgt`** and press
+   **Install**. The first install signs you in to Samsung once to create the
+   signing certificate; it is reused for every install after that.
+
+Prefer the terminal? The CLI does the same thing:
+
+```bash
+apps2samsung-cli scan
+apps2samsung-cli install TV-IPTV.wgt --tv 192.168.1.50
+```
 
 ### Option B - Manual (SDB / Tizen CLI)
 

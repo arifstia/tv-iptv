@@ -126,9 +126,35 @@ komputer satu jaringan.
 ### Opsi A - Apps2Samsung (disarankan, sekali klik)
 
 [Apps2Samsung](https://github.com/Apps2Samsung/Apps2Samsung) adalah sideloader
-sekali klik untuk Samsung Tizen TV. Pasang di HP atau komputer, buka, pilih TV,
-pilih file `TV-IPTV.wgt`, lalu tekan **Install**. Sertifikat Samsung dibuat
-otomatis.
+sekali klik untuk Samsung Tizen TV, proyektor, dan smart monitor. Aplikasi ini
+mencari TV, membuat sertifikat signing, menandatangani, lalu memasang `.wgt` -
+tanpa perlu Tizen Studio. Tersedia untuk Windows, Linux, macOS, Android,
+iPhone, dan CLI.
+
+1. **Pasang Apps2Samsung** di perangkat yang akan melakukan instalasi:
+   - **Windows** - `winget install Apps2Samsung.Apps2Samsung`, atau
+     `-win-x64.zip` dari [Releases](https://github.com/Apps2Samsung/Apps2Samsung/releases)
+   - **Linux** - `.deb`, `.rpm`, AppImage, atau `.tar.gz` dari Releases (x64 / ARM64)
+   - **macOS** - `-macos-arm64.dmg` atau `-macos-x64.dmg` dari Releases
+   - **Android** - [Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/Apps2Samsung/Apps2Samsung),
+     repo F-Droid `https://apps2samsung.com/fdroid/repo`, atau APK dari Releases
+   - **iPhone** - lewat [SideStore](https://docs.sidestore.io), source
+     `https://apps2samsung.com/sidestore/apps.json`
+   - **Terminal** - `apps2samsung-cli` dari Releases
+2. **Ambil widget-nya** - `TV-IPTV.wgt` dari
+   [rilis terbaru](https://github.com/arifstia/tv-iptv/releases/latest), atau build
+   sendiri dengan script signing di atas.
+3. **Buka Apps2Samsung**, pilih TV, pilih **`.wgt` milik sendiri**, lalu tekan
+   **Install**. Instalasi pertama akan meminta login Samsung sekali untuk
+   membuat sertifikat signing; sertifikat itu dipakai ulang untuk instalasi
+   berikutnya.
+
+Lebih suka terminal? CLI-nya melakukan hal yang sama:
+
+```bash
+apps2samsung-cli scan
+apps2samsung-cli install TV-IPTV.wgt --tv 192.168.1.50
+```
 
 ### Opsi B - Manual (SDB / Tizen CLI)
 
