@@ -63,35 +63,34 @@ const EpgView = (() => {
     const groups = groupNames();
     const nowPct = ((Date.now() - start) / (end - start)) * 100;
 
-    const rowsHtml = list.slice(0, 120).map(ch => {
-        const progs = EPG.dayPrograms(ch.key, start, hours);
-        const blocks = progs.map(p => {
-          const s = Math.max(p.s, start);
-          const e = Math.min(p.e, end);
-          const left = ((s - start) / (end - start)) * 100;
-          const width = Math.max(((e - s) / (end - start)) * 100, 0.6);
-          const live = p.s <= Date.now() && Date.now() < p.e;
-          const reminded = p.s > Date.now() && window.Reminder && Reminder.has(ch.key, p.s);
-          const timeStr = `${U.fmtTime(new Date(p.s))}–${U.fmtTime(new Date(p.e))}`;
-          return `<button class="epg-prog ${live ? 'is-live' : ''} ${reminded ? 'has-reminder' : ''}" data-focusable="true"
-            data-prog="${V.esc(ch.key)}|${p.s}" style="left:${left}%;width:${width}%"
-            data-epg-ch="${V.esc(ch.title)}" data-epg-title="${V.esc(p.t)}" data-epg-time="${V.esc(timeStr)}" data-epg-desc="${V.esc((p.d || '').slice(0, 220))}"
-            data-focus-id="prog-${V.esc(ch.key)}-${p.s}">
-            <span class="p-title">${V.esc(p.t)}</span>
-            <span class="p-time">${U.fmtTime(new Date(p.s))}</span>
-          </button>`;
-        }).join('');
-        return `<div class="epg-row">
-          <button class="epg-ch" data-focusable="true" data-ch-key="${V.esc(ch.key)}" data-focus-id="epgch-${V.esc(ch.key)}">
-            <span class="epg-ch-logo">${V.logo(ch, { small: true })}</span>
-            <span class="epg-ch-text"><span class="epg-ch-name">${V.esc(ch.title)}</span>
-              <span class="epg-ch-no">${ch.chno ? 'CH ' + ch.chno : V.esc(ch.group)}</span></span>
-          </button>
-          <div class="epg-track">
-            ${blocks || '<span class="epg-noprog">Tidak ada info program</span>'}
-          </div>
-        </div>`;
+    const renderRow = ch => {
+      const progs = EPG.dayPrograms(ch.key, start, hours);
+      const blocks = progs.map(p => {
+        const s = Math.max(p.s, start);
+        const e = Math.min(p.e, end);
+        const left = ((s - start) / (end - start)) * 100;
+        const width = Math.max(((e - s) / (end - start)) * 100, 0.6);
+        const live = p.s <= Date.now() && Date.now() < p.e;
+        const reminded = p.s > Date.now() && window.Reminder && Reminder.has(ch.key, p.s);
+        const timeStr = `${U.fmtTime(new Date(p.s))}–${U.fmtTime(new Date(p.e))}`;
+        return `<button class="epg-prog ${live ? 'is-live' : ''} ${reminded ? 'has-reminder' : ''}" data-focusable="true"
+          data-prog="${V.esc(ch.key)}|${p.s}" style="left:${left}%;width:${width}%"
+          data-epg-ch="${V.esc(ch.title)}" data-epg-title="${V.esc(p.t)}" data-epg-time="${V.esc(timeStr)}" data-epg-desc="${V.esc((p.d || '').slice(0, 220))}"
+          data-focus-id="prog-${V.esc(ch.key)}-${p.s}">
+          <span class="p-title">${V.esc(p.t)}</span>
+          <span class="p-time">${U.fmtTime(new Date(p.s))}</span>
+        </button>`;
       }).join('');
+      return `<div class="epg-row">
+        <button class="epg-ch" data-focusable="true" data-ch-key="${V.esc(ch.key)}" data-focus-id="epgch-${V.esc(ch.key)}">
+          <span class="epg-ch-logo">${V.logo(ch, { small: true })}</span>
+          <span class="epg-ch-text"><span class="epg-ch-name">${V.esc(ch.title)}</span>
+            <span class="epg-ch-no">${ch.chno ? 'CH ' + ch.chno : V.esc(ch.group)}</span></span>
+        </button>
+        <div class="epg-track">${blocks || '<span class="epg-noprog">Tidak ada info program</span>'}</div>
+      </div>`;
+    };
+    const displayList = list.slice(0, 120);
 
     const chips = [
       V.chip('Semua', { active: !state.group, act: 'epg-group', value: '' }),
@@ -115,14 +114,20 @@ const EpgView = (() => {
       <div class="epg-preview" id="epg-preview"><span class="epg-prev-meta">Arahkan fokus ke acara untuk melihat detail</span></div>
       <div class="epg-table" style="--hours:${hours}">
         ${ruler(start, hours)}
-        <div class="epg-body" id="epg-body">
-          ${rowsHtml}
-          ${nowPct >= 0 && nowPct <= 100 ? `<span class="epg-now" style="left:calc(200px + (100% - 200px) * ${nowPct / 100})"></span>` : ''}
-        </div>
+        <div class="epg-body" id="epg-body"></div>
       </div>
       ${list.length > 120 ? `<p class="hint">Menampilkan 120 dari ${list.length} channel untuk menjaga performa.</p>` : ''}
       ${!withEpgChannels().length ? `<p class="hint">Belum ada channel yang terpetakan ke EPG. Buka Pengaturan → EPG → Pemetaan untuk mencocokkan manual.</p>` : ''}
       ` : V.empty({ icon: '🗓', title: 'Tidak ada channel', text: 'Kategori ini belum punya channel dengan EPG.' })}`);
+
+    const epgBody = root.querySelector('#epg-body');
+    if (epgBody && displayList.length) V.grid(epgBody, displayList, renderRow, { batch: 24 });
+    if (epgBody && nowPct >= 0 && nowPct <= 100) {
+      const nowLine = document.createElement('span');
+      nowLine.className = 'epg-now';
+      nowLine.style.left = `calc(200px + (100% - 200px) * ${nowPct / 100})`;
+      epgBody.appendChild(nowLine);
+    }
 
     root.onclick = onClick;
     root.onfocusin = ev => {

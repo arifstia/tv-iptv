@@ -152,6 +152,54 @@ const XMLTV = (() => {
     };
   }
 
+  // Parser async untuk TV berhardware rendah. Memproses maksimal 300 programme
+  // per giliran event-loop agar remote/UI tetap merespons selama XMLTV besar dibaca.
+  async function parseAsync(text, opts = {}) {
+    const source = String(text || '');
+    const batchSize = Math.max(50, Math.min(500, Number(opts.batchSize) || 300));
+    const maxPrograms = opts.maxPrograms > 0 ? opts.maxPrograms : 120000;
+    const firstProgramme = source.indexOf('<programme');
+    const channelPart = firstProgramme < 0 ? source : source.slice(0, firstProgramme);
+    const channelResult = parse(channelPart, Object.assign({}, opts, { maxPrograms: 1 }));
+    const programmes = [];
+    let droppedExpired = 0;
+    let cursor = firstProgramme < 0 ? source.length : firstProgramme;
+    let truncated = false;
+
+    while (cursor < source.length && programmes.length < maxPrograms) {
+      const chunkStart = source.indexOf('<programme', cursor);
+      if (chunkStart < 0) break;
+      let chunkEnd = chunkStart;
+      let count = 0;
+      while (count < batchSize) {
+        const start = source.indexOf('<programme', chunkEnd);
+        if (start < 0) { chunkEnd = source.length; break; }
+        const close = source.indexOf('</programme>', start);
+        if (close < 0) { chunkEnd = source.length; break; }
+        chunkEnd = close + 12;
+        count++;
+      }
+      if (chunkEnd <= chunkStart) break;
+      const part = parse(source.slice(chunkStart, chunkEnd), Object.assign({}, opts, {
+        maxPrograms: maxPrograms - programmes.length,
+      }));
+      for (let i = 0; i < part.programmes.length; i++) programmes.push(part.programmes[i]);
+      droppedExpired += part.stats.droppedExpired;
+      cursor = chunkEnd;
+      if (programmes.length >= maxPrograms) truncated = true;
+      if (cursor < source.length) await new Promise(resolve => setTimeout(resolve, 0));
+      if (count === 0) break;
+    }
+
+    programmes.sort((a, b) => a.s - b.s);
+    return {
+      channels: channelResult.channels,
+      programmes,
+      stats: { channels: channelResult.channels.length, programmes: programmes.length, droppedExpired,
+        truncated: truncated || programmes.length >= maxPrograms },
+    };
+  }
+
   function buildIndex(programmes) {
     const index = new Map();
     for (let i = 0; i < programmes.length; i++) {
@@ -190,6 +238,6 @@ const XMLTV = (() => {
     return found >= 0 ? sorted[found] : null;
   }
 
-  return { parse, parseTime, buildIndex, programAt, nextAfter };
+  return { parse, parseAsync, parseTime, buildIndex, programAt, nextAfter };
 })();
 window.XMLTV = XMLTV;

@@ -26,7 +26,7 @@ const Store = (() => {
     theme: 'aurora',          // aurora | ocean | emerald | violet | sunset | graphite
     lang: 'id',              // id | en
     textSize: 'md',          // sm | md | lg | xl
-    reduceMotion: false,
+    reduceMotion: true,
     exitConfirm: true,
     lastChannel: null,
     volume: 30,

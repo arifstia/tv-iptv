@@ -23,6 +23,10 @@ const EPG = (() => {
     const byId = new Map();
     const byName = new Map();
     const byBase = new Map();
+    const baseOrder = new Map();
+    // Indeks trigram menghindari scan seluruh nama XMLTV untuk setiap channel
+    // ketika fallback pencocokan nama (contains) dipakai.
+    const byGram = new Map();
     for (const ch of data.channels) {
       byId.set(U.normalizeName(ch.id), ch);
       for (const name of ch.names) {
@@ -30,13 +34,28 @@ const EPG = (() => {
         if (n && !byName.has(n)) byName.set(n, ch);
         const b = U.baseName(name);
         if (b && b.length > 2) {
-          if (!byBase.has(b)) byBase.set(b, ch);
+          if (!byBase.has(b)) { byBase.set(b, ch); baseOrder.set(b, baseOrder.size); }
+          for (let i = 0; i <= b.length - 3; i++) {
+            const gram = b.slice(i, i + 3);
+            let bucket = byGram.get(gram);
+            if (!bucket) { bucket = new Set(); byGram.set(gram, bucket); }
+            bucket.add(b);
+          }
         }
       }
       const bId = U.baseName(ch.id);
-      if (bId && bId.length > 2 && !byBase.has(bId)) byBase.set(bId, ch);
+      if (bId && bId.length > 2 && !byBase.has(bId)) {
+        byBase.set(bId, ch);
+        baseOrder.set(bId, baseOrder.size);
+        for (let i = 0; i <= bId.length - 3; i++) {
+          const gram = bId.slice(i, i + 3);
+          let bucket = byGram.get(gram);
+          if (!bucket) { bucket = new Set(); byGram.set(gram, bucket); }
+          bucket.add(bId);
+        }
+      }
     }
-    return { ...data, index: XMLTV.buildIndex(data.programmes), byId, byName, byBase };
+    return { ...data, index: XMLTV.buildIndex(data.programmes), byId, byName, byBase, byGram, baseOrder };
   }
 
   async function loadAll({ force = false } = {}) {
@@ -124,7 +143,7 @@ const EPG = (() => {
       const text = res.text || '';
       if (!/<(tv|channel|programme)[\s>]/i.test(text)) throw new Error('Isi bukan XMLTV yang valid');
 
-      const parsed = XMLTV.parse(text);
+      const parsed = await XMLTV.parseAsync(text, { batchSize: 300 });
       if (!parsed.channels.length && !parsed.programmes.length) throw new Error('XMLTV kosong');
 
       const data = {
@@ -204,8 +223,19 @@ const EPG = (() => {
         // Cocokkan longgar: nama xmltv memuat/memuat nama channel (min. 4 huruf).
         const wanted = U.baseName(channel.tvgName || channel.title);
         if (wanted && wanted.length >= 4) {
-          for (const [base, xmlch] of data.byBase) {
-            if (base.includes(wanted) || wanted.includes(base)) { hit = xmlch; score = 40; break; }
+          const candidates = new Set();
+          for (let i = 0; i <= wanted.length - 3; i++) {
+            const bucket = data.byGram && data.byGram.get(wanted.slice(i, i + 3));
+            if (bucket) bucket.forEach(base => candidates.add(base));
+          }
+          const orderedCandidates = Array.from(candidates).sort((a, b) =>
+            (data.baseOrder.get(a) || 0) - (data.baseOrder.get(b) || 0));
+          for (const base of orderedCandidates) {
+            if (base.includes(wanted) || wanted.includes(base)) {
+              hit = data.byBase.get(base);
+              score = 40;
+              break;
+            }
           }
         }
       }

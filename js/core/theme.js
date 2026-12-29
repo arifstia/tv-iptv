@@ -20,7 +20,7 @@ const Theme = (() => {
     { id: 'xl', scale: 1.20, label: 'Sangat besar', note: 'Untuk mata yang butuh teks besar' },
   ];
   const SIZE_IDS = new Set(TEXT_SIZES.map(s => s.id));
-  const SIZE_SCALE = Object.fromEntries(TEXT_SIZES.map(s => [s.id, s.scale]));
+  const SIZE_SCALE = TEXT_SIZES.reduce((out, item) => { out[item.id] = item.scale; return out; }, {});
 
   const settings = () => (window.Store ? Store.state.settings : {});
   const isTheme = id => IDS.has(id);

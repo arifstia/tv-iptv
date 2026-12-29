@@ -172,25 +172,43 @@ const Playlists = (() => {
     }
   }
 
+  // TV lama mudah kehabisan CPU/socket jika semua playlist diunduh bersamaan.
+  // Dua worker memberi overlap jaringan tanpa membanjiri perangkat.
+  async function runBounded(items, limit, worker) {
+    const results = new Array(items.length);
+    let cursor = 0;
+    async function run() {
+      while (true) {
+        const index = cursor++;
+        if (index >= items.length) return;
+        try { results[index] = await worker(items[index], index); }
+        catch (error) { results[index] = { error }; }
+      }
+    }
+    const count = Math.min(Math.max(1, limit | 0), items.length);
+    await Promise.all(Array.from({ length: count }, run));
+    return results;
+  }
+
   async function refreshAll({ onlyStale = false, hours = 24 } = {}) {
     if (busy) return { skipped: true };
     busy = true;
-    const results = [];
+    const targets = Store.state.playlists.filter(item =>
+      !(onlyStale && item.lastRefresh && Date.now() - item.lastRefresh < hours * 3600000));
     try {
-      for (const item of Store.state.playlists) {
-        if (onlyStale && item.lastRefresh && Date.now() - item.lastRefresh < hours * 3600000) continue;
+      const results = await runBounded(targets, 2, async item => {
         try {
           await fetchChannels(item, { timeout: 45000 });
-          results.push({ id: item.id, ok: true });
+          return { id: item.id, ok: true };
         } catch (e) {
-          results.push({ id: item.id, ok: false, error: e.message });
+          return { id: item.id, ok: false, error: e.message };
         }
-      }
+      });
+      emit('change');
+      return { results };
     } finally {
       busy = false;
     }
-    emit('change');
-    return { results };
   }
 
   /** Tambah akun Xtream Codes (server + username + password) lalu muat isinya. */
@@ -223,38 +241,36 @@ const Playlists = (() => {
   }
 
   async function loadEnabledChannels() {
-    const out = [];
+    const items = enabled();
     const problems = [];
-    for (const item of enabled()) {
+    const results = await runBounded(items, 2, async item => {
       let cache = null;
       try { cache = await cached(item.id); } catch (e) { cache = null; }
-      if (!cache || !Array.isArray(cache.channels) || !cache.channels.length) {
+      if (!cache || !Array.isArray(cache.channels) || !cache.channels.length || (cache.url && cache.url !== item.url)) {
         try {
           const channels = await fetchChannels(item);
-          out.push(...channels);
+          return { channels };
         } catch (e) {
-          problems.push({ id: item.id, name: item.name, error: e.message });
+          if (cache && Array.isArray(cache.channels) && cache.channels.length) {
+            return { channels: cache.channels, problem: { id: item.id, name: item.name, error: e.message } };
+          }
+          return { channels: [], problem: { id: item.id, name: item.name, error: e.message } };
         }
-        continue;
       }
-      // Kalau URL berubah sejak cache dibuat, ambil ulang.
-      if (cache.url && cache.url !== item.url) {
-        try {
-          const channels = await fetchChannels(item);
-          out.push(...channels);
-        } catch (e) {
-          out.push(...cache.channels);
-          problems.push({ id: item.id, name: item.name, error: e.message });
-        }
-      } else {
-        out.push(...cache.channels.map(ch => ({
-          ...ch,
-          key: ch.key || `${item.id}:${U.hash(ch.url + '|' + ch.title)}`,
-          playlistId: item.id,
-          playlistName: item.name,
-        })));
-      }
-    }
+      return { channels: cache.channels.map(ch => ({
+        ...ch,
+        key: ch.key || `${item.id}:${U.hash(ch.url + '|' + ch.title)}`,
+        playlistId: item.id,
+        playlistName: item.name,
+      })) };
+    });
+    // Worker results remain in playlist order even when requests finish out of order.
+    const out = [];
+    results.forEach(result => {
+      if (!result) return;
+      if (result.problem) problems.push(result.problem);
+      out.push(...result.channels);
+    });
     return { channels: out, problems };
   }
 

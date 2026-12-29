@@ -59,7 +59,7 @@ const App = (() => {
     buildViews();
     buildSidebar();
     updateClock();
-    clockTimer = setInterval(updateClock, 15000);
+    clockTimer = setInterval(updateClock, 60000);
 
     Keys.init();
     UI.init();
@@ -315,9 +315,10 @@ const App = (() => {
       const { action } = payload;
 
       if (action === 'EXIT') {
+        // EXIT pada remote harus benar-benar menutup aplikasi, bukan sekadar
+        // menyembunyikan player lalu meninggalkan sesi AVPlay tetap berjalan.
         if (UI.isOpen()) UI.close();
-        if (Player.isActive()) exitPlayer();
-        confirmExit();
+        quit();
         return true;
       }
       if (Player.isActive()) {

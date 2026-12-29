@@ -4,7 +4,7 @@
 
 # TV IPTV
 
-**Bring your own IPTV to the big screen.**  
+**Bring your own IPTV to the big screen.**
 A remote-friendly IPTV player for Samsung Tizen TVs: playlists, EPG, reminders, themes and a player that just works.
 
 by [ar_sep](https://github.com/arifstia) · GPL-3.0 · © 2026
@@ -48,8 +48,9 @@ by [ar_sep](https://github.com/arifstia) · GPL-3.0 · © 2026
 | --- | --- |
 | ![Settings](docs/screenshots/en/settings.jpg) | ![Colour themes](docs/screenshots/en/themes.jpg) |
 
-## 🆕 What's new in 2.2.x
+## 🆕 What's new in 2.3.x
 
+- **2.3.2** - optimasi playlist, EPG dan rendering channel; tombol EXIT langsung menutup aplikasi; teardown AVPlay tanpa stop ganda; Live TV memakai fast-start buffer, sementara Movies dan Series tetap mengikuti pengaturan buffer.
 - **2.3.1** - category/group filtering fixes (group chips, exact group match, hidden channels).
 - **2.3.0** - recently watched channels in the zap list and a programme preview in the EPG guide.
 - **2.2.9** - sidebar/row focus fix, EPG & Data sections in Settings, modern flat UI preset, hidden scrollbars, EXIT key confirmation and a faster XMLTV parser.
@@ -176,7 +177,8 @@ TV-IPTV/
 ├── LICENSE             # GPL-3.0 license
 ├── README.md           # English docs
 ├── README.id.md        # Indonesian docs
-├── CHANGELOG.md        # Release history
+├── CHANGELOG.md        # Release history (Keep a Changelog)
+├── OPTIMIZATION_NOTES.md # Performance changes and verification limits
 ├── WORKPLAN.md         # English work plan
 ├── WORKPLAN.id.md      # Indonesian work plan
 ├── assets/             # SVG icon source
@@ -195,6 +197,14 @@ TV-IPTV/
 ├── dist/               # .wgt build output
 └── release/            # ready-to-install .wgt files
 ```
+
+## ⚡ Performance notes (2.3.2)
+
+- Playlist refresh uses at most two concurrent downloads to avoid overwhelming older TVs.
+- The EPG guide and channel lists are rendered in batches to reduce large synchronous DOM updates.
+- EPG fuzzy mapping uses a candidate index to reduce repeated full-list comparisons.
+- The WGT declares Tizen 5.0 as its minimum version. This does not guarantee compatibility with every Tizen 5.x model or firmware.
+- Performance improvements still need profiling on physical older TVs; the project does not claim a measured FPS or memory reduction.
 
 ## 📝 Good to know
 

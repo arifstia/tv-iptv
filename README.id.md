@@ -4,7 +4,7 @@
 
 # TV IPTV
 
-**Bawa IPTV kamu sendiri ke layar besar.**  
+**Bawa IPTV kamu sendiri ke layar besar.**
 Pemutar IPTV ramah remote untuk Samsung Tizen TV: playlist, EPG, pengingat, tema, dan pemutar yang langsung jalan.
 
 oleh [ar_sep](https://github.com/arifstia) · GPL-3.0 · © 2026
@@ -48,8 +48,9 @@ oleh [ar_sep](https://github.com/arifstia) · GPL-3.0 · © 2026
 | --- | --- |
 | ![Pengaturan](docs/screenshots/settings.jpg) | ![Tema warna](docs/screenshots/themes.jpg) |
 
-## 🆕 Apa yang baru di 2.2.x
+## 🆕 Apa yang baru di 2.3.x
 
+- **2.3.2** - optimasi playlist, EPG dan rendering channel; tombol EXIT langsung menutup aplikasi; teardown AVPlay tanpa stop ganda; Live TV memakai fast-start buffer, sementara Movies dan Series tetap mengikuti pengaturan buffer.
 - **2.3.1** - perbaikan filter kategori/group (chip group, pencocokan group, channel tersembunyi).
 - **2.3.0** - channel terakhir ditonton di daftar zap dan preview acara di EPG.
 - **2.2.9** - perbaikan fokus sidebar/baris, bagian EPG & Data di Pengaturan, preset UI modern flat, scrollbar disembunyikan, konfirmasi tombol EXIT, dan parser XMLTV lebih cepat.
@@ -63,6 +64,14 @@ oleh [ar_sep](https://github.com/arifstia) · GPL-3.0 · © 2026
 - **Jam digital** di layar tonton (format 24 jam, tanpa detik).
 - **URL tetap privat** - URL playlist dan EPG disembunyikan di daftar, pesan error disamarkan, dan opsi **Ganti URL** membuka kolom kosong.
 - **Navigasi lebih ringan** - fokus remote memakai cache daftar dan indeks grid, jadi perpindahan channel tetap cepat walau playlist berisi ribuan channel.
+
+## ⚡ Catatan performa (2.3.2)
+
+- Refresh playlist memakai maksimal dua download bersamaan agar TV lama tidak dibebani berlebihan.
+- Guide EPG dan daftar channel dirender bertahap untuk mengurangi pekerjaan DOM besar dalam satu waktu.
+- Pencocokan EPG fuzzy memakai indeks kandidat agar tidak berulang kali memeriksa seluruh daftar.
+- WGT menyatakan minimum Tizen 5.0. Ini bukan jaminan kompatibilitas pada semua model atau firmware Tizen 5.x.
+- Peningkatan performa masih perlu diukur pada TV lama secara langsung; belum ada klaim angka FPS atau penghematan memori.
 
 ## 🚀 Pemasangan
 

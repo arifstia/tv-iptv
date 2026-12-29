@@ -209,7 +209,7 @@ const V = (() => {
     </section>`;
   }
 
-  function grid(host, items, renderFn, { batch = 60 } = {}) {
+  function grid(host, items, renderFn, { batch = 24 } = {}) {
     const state = { items, renderFn, shown: 0, batch };
     grids.set(host, state);
     host.setAttribute('data-grid-host', '1');

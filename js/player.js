@@ -159,8 +159,8 @@ const Player = (() => {
       play: () => av.play(),
       pause: () => av.pause(),
       stop: () => { try { av.stop(); } catch (e) { /* ignore */ } },
+      // stopPlayback() memanggil stop() sebelum close(); jangan stop dua kali.
       close: () => {
-        try { av.stop(); } catch (e) { /* ignore */ }
         try { av.close(); } catch (e) { /* ignore */ }
       },
       seek: sec => { try { av.seekTo(Math.max(0, Math.round(sec * 1000))); } catch (e) { /* ignore */ } },
@@ -262,7 +262,8 @@ const Player = (() => {
       play: () => video.play(),
       pause: () => video.pause(),
       stop: () => { try { video.pause(); } catch (e) { /* ignore */ } },
-      close: () => { try { video.pause(); video.removeAttribute('src'); video.load(); video.remove(); } catch (e) { /* ignore */ } },
+      // stopPlayback() sudah pause; close hanya melepas resource media/DOM.
+      close: () => { try { video.removeAttribute('src'); video.load(); video.remove(); } catch (e) { /* ignore */ } },
       seek: sec => { try { video.currentTime = Math.max(0, sec); } catch (e) { /* ignore */ } },
       time: () => (video ? video.currentTime : 0),
       duration: () => (video && isFinite(video.duration) ? video.duration : 0),
@@ -422,7 +423,11 @@ const Player = (() => {
     mine.on('subtitle', own(showSubtitle));
 
     const settings = Store.state.settings;
-    const profile = BUFFER_PROFILES[settings.bufferProfile] || BUFFER_PROFILES.normal;
+    // Live TV memakai buffer awal rendah agar pergantian channel lebih responsif.
+    // Film/series tetap mengikuti pilihan buffer pengguna.
+    const profile = current.kind === 'live'
+      ? BUFFER_PROFILES.fast
+      : (BUFFER_PROFILES[settings.bufferProfile] || BUFFER_PROFILES.normal);
     const quality = (QUALITIES[settings.startQuality] || QUALITIES.average).value;
     const ua = current.headers && (current.headers['User-Agent'] || current.headers['user-agent']);
 
@@ -490,7 +495,14 @@ const Player = (() => {
 
   function onEnded() {
     saveProgress(true);
-    if (current && current.kind !== 'live') {
+    if (current && current.kind === 'live') {
+      // Stream Live TV yang selesai/terputus bukan perintah pindah channel.
+      // Pertahankan channel aktif dan gunakan mekanisme auto-reconnect yang sama
+      // seperti saat AVPlay melaporkan error.
+      onError('stream-ended', 'Stream Live TV berakhir atau terputus');
+      return;
+    }
+    if (current) {
       // Episode series: lanjut otomatis ke episode berikutnya.
       const idx = list.findIndex(c => c.key === current.key);
       if (current.x && current.x.t === 'ep' && idx >= 0 && idx < list.length - 1) {
@@ -500,10 +512,6 @@ const Player = (() => {
       }
       toast('Selesai diputar');
       close();
-    } else if (list.length < 2) {
-      startPlayback();
-    } else {
-      zap(1);
     }
   }
 
@@ -512,9 +520,13 @@ const Player = (() => {
     showLoading(false);
     const gen = playGen;
     const settings = Store.state.settings;
-    if (settings.autoReconnect && retryCount < (settings.retryCount || 2)) {
+    const configuredRetries = Number(settings.retryCount);
+    const maxRetries = Number.isFinite(configuredRetries)
+      ? Math.max(0, Math.floor(configuredRetries))
+      : 2;
+    if (settings.autoReconnect && retryCount < maxRetries) {
       retryCount++;
-      showLoading(true, `Mencoba ulang (${retryCount}/${settings.retryCount})…`);
+      showLoading(true, `Mencoba ulang (${retryCount}/${maxRetries})…`);
       setTimeout(() => { if (active && gen === playGen) startPlayback(); }, 1800 * retryCount);
       return;
     }

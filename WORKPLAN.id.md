@@ -9,7 +9,7 @@
 - Chromium headless + server lokal dipakai untuk uji UI dan screenshot
 - TV uji: **Samsung UA50UE100FKXXD**, Tizen 10.0, Chromium 130, 1920×1080
 - TV uji: `192.168.1.5:26101` (sdb), app id `TvIptv2026.tvapp`
-- Versi aplikasi saat ini: **2.3.1**
+- Versi aplikasi saat ini: **2.3.2**
 
 ## Phase (urutan eksekusi)
 - [x] PHASE 1 — RESEARCH: environment, API capability, sample data
@@ -33,6 +33,7 @@
 - [x] PHASE 19 — LISENSI: lisensi GPL-3.0 + bagian lisensi di README ID/EN
 - [x] PHASE 20 — POLISH 2.2.x: bagian EPG & Data di Pengaturan, perbaikan fokus spasial, UI modern flat, konfirmasi tombol EXIT, parser XMLTV lebih cepat
 - [x] PHASE 21 — FITUR 2.3.x: daftar zap terakhir ditonton, preview acara EPG, perbaikan filter kategori/group
+- [x] PHASE 22 — PERFORMA 2.3.2: concurrency playlist terbatas, render EPG/channel bertahap, indeks mapping EPG, kompatibilitas WebView lama
 
 ## Hasil uji (headless Chromium + data demo)
 - Semua view render tanpa error: Home, Live, Movies, Series, Kategori, Favorit, EPG, Cari,
@@ -79,6 +80,7 @@
 - URL playlist/EPG disimpan di TV, tetapi tidak pernah dirender ke layar.
 
 ## Riwayat rilis
+- **2.3.2** — optimasi playlist/EPG/render channel, EXIT langsung, AVPlay stop tunggal saat teardown, dan fast-start buffering Live TV. Profiling performa TV fisik masih perlu dilakukan.
 - **2.3.1** — perbaikan filter kategori/group (chip group, pencocokan group, channel tersembunyi).
 - **2.3.0** — channel terakhir ditonton di daftar zap, preview acara di EPG.
 - **2.2.2–2.2.9** — bagian EPG & Data di Pengaturan, perbaikan fokus spasial, preset UI modern flat, konfirmasi tombol EXIT, parser XMLTV lebih cepat.

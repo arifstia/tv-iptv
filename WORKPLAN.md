@@ -9,7 +9,7 @@
 - Headless Chromium + a local server used for UI tests and screenshots
 - Test TV: **Samsung UA50UE100FKXXD**, Tizen 10.0, Chromium 130, 1920×1080
 - Test TV: `192.168.1.5:26101` (sdb), app id `TvIptv2026.tvapp`
-- Current app version: **2.3.1**
+- Current app version: **2.3.2**
 
 ## Phases (execution order)
 - [x] PHASE 1 — RESEARCH: environment, API capability, sample data
@@ -33,6 +33,7 @@
 - [x] PHASE 19 — LICENSE: GPL-3.0 license + license section in the ID/EN README
 - [x] PHASE 20 — 2.2.x POLISH: Settings EPG & Data sections, spatial focus fixes, modern flat UI, EXIT key confirmation, faster XMLTV parser
 - [x] PHASE 21 — 2.3.x FEATURES: recently watched zap list, EPG programme preview, category/group filtering fixes
+- [x] PHASE 22 — 2.3.2 PERFORMANCE: bounded playlist concurrency, staged EPG/channel rendering, indexed EPG mapping, older-WebView compatibility
 
 ## Test results (headless Chromium + demo data)
 - All views render without errors: Home, Live, Movies, Series, Categories, Favourites,
@@ -83,6 +84,7 @@
 - Playlist/EPG URLs are stored on the TV but never rendered to the screen.
 
 ## Release history
+- **2.3.2** — playlist/EPG/channel rendering optimizations, direct EXIT, single AVPlay stop during teardown, and fast-start Live TV buffering. Physical-TV performance profiling remains pending.
 - **2.3.1** — category/group filtering fixes (group chips, exact group match, hidden channels).
 - **2.3.0** — recently watched channels in the zap list, EPG programme preview.
 - **2.2.2–2.2.9** — Settings EPG & Data sections, spatial focus fixes, modern flat UI preset, EXIT key confirmation, faster XMLTV parser.

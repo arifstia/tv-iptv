@@ -34,6 +34,12 @@ const M3U = (() => {
     return '';
   }
 
+  function decodeHeaderPart(value) {
+    const normalized = String(value || '').replace(/\+/g, ' ');
+    try { return decodeURIComponent(normalized); }
+    catch (e) { return normalized; } // Percent-encoding rusak tidak boleh menggagalkan seluruh playlist.
+  }
+
   function splitPipeHeaders(url) {
     const idx = url.indexOf('|');
     if (idx < 0) return { url, headers: null };
@@ -44,8 +50,8 @@ const M3U = (() => {
       if (!pair) return;
       const eq = pair.indexOf('=');
       if (eq < 0) return;
-      const key = decodeURIComponent(pair.slice(0, eq)).trim();
-      const value = decodeURIComponent(pair.slice(eq + 1)).trim();
+      const key = decodeHeaderPart(pair.slice(0, eq)).trim();
+      const value = decodeHeaderPart(pair.slice(eq + 1)).trim();
       if (/user-agent/i.test(key)) headers['User-Agent'] = value;
       else if (/referer|referrer/i.test(key)) headers.Referer = value;
       else headers[key] = value;

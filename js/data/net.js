@@ -19,7 +19,9 @@ const Net = (() => {
       }
       active.add(xhr);
 
-      if (onProgress && xhr.upload == null) {
+      // onprogress adalah event download XHR; keberadaan xhr.upload tidak
+      // menentukan apakah progress unduhan tersedia.
+      if (typeof onProgress === 'function') {
         xhr.onprogress = ev => {
           onProgress({ loaded: ev.loaded, total: ev.lengthComputable ? ev.total : 0 });
         };

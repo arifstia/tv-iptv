@@ -85,8 +85,12 @@ const UI = (() => {
         Focus.push(modal, { autoFocus: false });
 
         const buttons = Array.from(modal.querySelectorAll('[data-action-index]'));
+        let finished = false;
         const finish = value => {
-          if (!active) return;
+          // Callback dari dialog lama/double key event tidak boleh menutup
+          // dialog baru yang kebetulan sudah menjadi active.
+          if (finished || !active || active.root !== modal) return;
+          finished = true;
           active = null;
           layer.classList.add('hidden');
           host.innerHTML = '';
@@ -94,6 +98,13 @@ const UI = (() => {
           if (prevScope && document.contains(prevScope)) Focus.setScope(prevScope, { autoFocus: false });
           resolve(value);
           document.dispatchEvent(new CustomEvent('ui:closed'));
+          // Semua jalur penutupan (tombol, Enter, BACK, backdrop) harus
+          // meneruskan antrean; sebelumnya tombol pilihan melewati close().
+          const next = queue.shift();
+          if (next) setTimeout(() => {
+            if (active) queue.unshift(next);
+            else next();
+          }, 40);
         };
 
         const field = modal.querySelector('input, textarea, select');
@@ -209,8 +220,6 @@ const UI = (() => {
   function close(value) {
     if (!active) return;
     active.resolve(value);
-    const next = queue.shift();
-    if (next) setTimeout(next, 40);
   }
 
   function confirm({ title = 'Konfirmasi', message = '', okText = 'Ya', cancelText = 'Batal', danger = false, extra = null }) {

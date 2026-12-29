@@ -20,7 +20,11 @@ const U = (() => {
         if (body[0] === '#') {
           const hex = body[1] === 'x' || body[1] === 'X';
           const code = parseInt(body.slice(hex ? 2 : 1), hex ? 16 : 10);
-          return Number.isFinite(code) ? String.fromCodePoint(code) : m;
+          // XMLTV/M3U dari provider adalah input eksternal. Entity numerik
+          // di luar rentang Unicode tidak boleh membuat seluruh parser crash.
+          const validCodePoint = Number.isInteger(code) && code >= 0 && code <= 0x10FFFF &&
+            !(code >= 0xD800 && code <= 0xDFFF);
+          return validCodePoint ? String.fromCodePoint(code) : m;
         }
         const key = body.toLowerCase();
         return HTML_ENTITIES[key] != null ? HTML_ENTITIES[key] : m;

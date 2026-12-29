@@ -159,7 +159,7 @@ const Browse = (() => {
     V.mount(root, `
       ${V.stickyHeader(`<div><h1>Kategori</h1><p>${groups.length} grup · ${Library.count()} channel</p></div>`)}
       <div class="grid group-grid" id="group-grid"></div>`);
-    V.grid(root.querySelector('#group-grid'), groups, g => V.cardGroup(g), { batch: 60 });
+    V.grid(root.querySelector('#group-grid'), groups, g => V.cardGroup(g), { batch: 24 });
     bindCategories(root);
   }
 
@@ -205,11 +205,11 @@ const Browse = (() => {
         <div class="head-actions"><button class="tool-btn" data-focusable="true" data-act="clear-fav">Hapus semua</button></div>`)}
       <div class="grid" id="fav-grid"></div>`);
     const host = root.querySelector('#fav-grid');
-    host.innerHTML = list.map(ch => `
+    V.grid(host, list, ch => `
       <div class="ch-wrap">
         ${V.cardCh(ch, { list: true })}
         <button class="ch-remove" data-focusable="true" data-remove-key="${V.esc(ch.key)}" aria-label="Hapus favorit">✕</button>
-      </div>`).join('');
+      </div>`, { batch: 24 });
     bindFavorites(root, list);
   }
 
