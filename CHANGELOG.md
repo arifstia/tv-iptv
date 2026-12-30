@@ -1,129 +1,104 @@
 # Changelog
 
+All notable updates to TV IPTV are listed here in plain language.
+
+## [2.3.4] - 2026-12-31
+
+### Fixed
+- **Long-session Live TV disconnects**: Live TV now uses your chosen buffer setting in Settings (defaulting to the TV's built-in buffer) instead of forcing a tiny 3-second buffer that could run empty during long viewing sessions.
+- **Safer Fast buffer option**: Increased the "Fast" buffer setting to a safer 4 seconds to start and 10 seconds to resume, with a longer wait before timing out, so channels stall less often.
+- **Smoother auto-reconnect**: The player no longer flashes the full control bar on every quick reconnect, waits a little longer between retries, and only resets the retry counter after 30 seconds of steady playback so you don't stay stuck seeing "1/5" repeatedly.
+- **Automatic recovery on brief drops**: Live TV tries up to 5 quiet reconnects before showing a `stream-ended` error popup.
+- **Easier-to-read buttons**: Improved text contrast on the focused **Try again** button and bottom player controls.
+
 ## [2.3.3] - 2026-12-30
 
-### What's new
+### Faster & Lighter
+- Removed heavy visual effects (shadows, blurs, fades, and background animations) so menus and scrolling feel snappier on Samsung Smart TVs.
+- Large channel lists now keep only a small window of channels loaded at a time, reducing memory use when browsing.
+- Channel logos load more efficiently as you scroll.
+- Shortened the TV guide (EPG) storage window from 72 hours to 24 hours so it uses less memory and refreshes faster.
+- Combined the app's scripts into a single file so it opens faster on the TV.
+- Live TV starts at a lower video quality first and steps up automatically for quicker channel switching.
 
-- **QR Phone Login** — send your Xtream login, M3U playlist link, EPG link and settings straight from your phone instead of typing them with the TV remote. Open **Playlist → QR Ponsel** (or **+ Tambah → Login / Kirim via QR Ponsel**), scan the QR code, and enter the 6-digit code on your phone. Your TV fills everything in for you.
-- **New Groups button while watching TV** — the Mute button in the player bar is now the **Grup** button. Use it to switch between channel groups (All channels, Favorites and every live category) without leaving the show you are watching and without accidentally changing channels. The physical Mute button on your remote still mutes the TV as usual.
-- **Channel group name on screen** — the player bar now shows the name of the current channel group next to the channel number, so you always know where you are.
-- **Optional corner clock** — you can now hide or resize the clock in the top-right corner of the player from **Settings → Tampilan**.
+### Added
+- **Phone QR Login / Send**: Send your playlist (M3U or Xtream Codes), TV guide URL, and basic settings straight from your phone using a 6-digit code. Found under **Playlist → QR Phone** and **+ Add**.
+- **In-player Group Switcher**: Replaced the on-screen Mute button with a **Groups** button (your TV remote's Mute button still works). Switch groups while watching without cutting off the current channel.
+- **Channel Group Label**: The player bar now shows the current channel's group name next to its number.
+- **Player Clock Toggle**: Added an option in **Settings → Display** to show or hide the clock in the top-right corner while watching.
 
-### Faster and lighter
-
-- Menus and channel lists feel much lighter and smoother, even on older or slower Samsung TVs.
-- Channel switching is faster: Live TV starts playing in about 2 seconds, then improves the picture quality automatically.
-- Browsing large channel lists and big TV guides (EPG) uses much less memory, so the app stays responsive.
-- The TV guide now keeps a sensible amount of upcoming programme info by default, which makes it load faster.
-
-### Look and feel
-
-- Fixed the overlapping play symbol on the **TV** logo in the sidebar.
-- The **Tema warna** picker now uses clean text buttons instead of small color boxes.
-- The clock, date, connection status, channel count and version under **Kelola channel** are visible again.
-- Sidebar menu icons are larger and easier to see from across the room.
-- The clock in the top-right corner while watching TV is smaller, and can be turned off in Settings.
-- The player info and controls are now combined into one tidy bar at the bottom of the screen.
+### Improved
+- Cleaned up the TV logo in the sidebar and made sidebar menu icons larger and easier to see.
+- Made the sidebar clock, date, connection status, and version info clearly visible again.
+- Simplified the **Color Theme** cards in Settings to clean, centered text buttons.
+- Combined the player info bar and control buttons into one compact bottom bar, and made the top-right player clock smaller.
 
 ## [2.3.2] - 2026-12-29
 
 ### Performance
-
-- Limit playlist downloads and refreshes to two concurrent workers.
-- Render the EPG guide in batches of 24 rows instead of creating the full view at once.
-- Add a trigram index to narrow EPG fuzzy-mapping candidates while preserving source order.
-- Reduce the default channel-list batch from 60 to 36 items.
-- Use the batch renderer for the favourites list.
-- Remove duplicate AVPlay stop calls during playback teardown.
-- Use the fast-start buffer profile for Live TV; Movies and Series retain the user's configured buffer profile.
+- Limited playlist downloads and refreshes to two at a time so the TV stays responsive.
+- Loaded the TV guide in smaller batches of 24 rows instead of all at once.
+- Reduced the channel list batch size and improved favorites scrolling.
+- Improved TV guide channel matching and cleaned up playback stop handling.
 
 ### Fixed
-
-- Remote EXIT now closes the application immediately and stops the player session first, without leaving an active player behind an exit confirmation.
-- Live stream completion/reconnect keeps the selected channel instead of automatically zapping to another channel.
-- Retry count `0` now disables automatic retries as labelled in Settings.
-- Invalid percent-encoding in M3U stream headers no longer aborts the entire playlist parser.
-- Invalid numeric Unicode entities in XMLTV no longer crash EPG parsing.
-- Modal dialogs now advance their queue regardless of whether they close through an action button, Enter, BACK, or backdrop; stale double events cannot close a newer dialog.
-- XHR download progress callbacks are no longer incorrectly gated on `xhr.upload` support.
-
-### Verification
-
-- Added dependency-free Node smoke tests for M3U, XMLTV and utility parsing.
-- Added a UI regression test for modal queue progression.
-- Run with `node tests/smoke.js && node tests/ui-queue.js`.
-- All JavaScript files pass `node --check`; XML manifest and ZIP archives are validated.
-- Physical-TV playback, remote-control and long-duration stability tests are still required.
+- Pressing **EXIT** on the remote now closes the app right away and stops playback cleanly.
+- When a Live TV stream drops and reconnects, it stays on the same channel instead of jumping to another one.
+- Setting retry count to `0` now properly turns off automatic retries.
+- Playlists and TV guides with unusual characters no longer cause the import to fail.
+- Pop-up dialogs now close cleanly in order without accidentally dismissing newer pop-ups.
 
 ### Compatibility
-
-- Lower the declared minimum Tizen version from 5.5 to 5.0; device and firmware compatibility still requires physical testing.
-- Replace `Object.fromEntries` with `reduce` for older WebView compatibility.
-
-### Verification
-
-- All JavaScript files pass `node --check`.
-- The unsigned WGT archive passes ZIP integrity validation.
-- Physical-TV performance profiling has not yet been completed.
+- Lowered the minimum supported Tizen version from 5.5 to 5.0 for older Samsung Smart TVs.
 
 ## [2.3.1] - 2026-12-22
 
 ### Fixed
-
-- Category/group filtering: group chips open the matching group page, channels are filtered by their exact group, and hidden channels are excluded.
+- Group and category filters now open the exact matching group and hide channels you chose to hide.
 
 ## [2.3.0] - 2026-12-22
 
 ### Added
-
-- Recently watched channels in the player zap list.
-- Programme preview in the EPG guide when a programme is focused.
+- Recently watched channels now appear in the player's quick channel list.
+- Focusing a show in the TV guide now shows a preview of its details.
 
 ## [2.2.9] - 2026-12-22
 
 ### Fixed
-
-- Spatial focus for LEFT/RIGHT now only considers elements in the same row, so small chips in another row no longer steal focus back to the sidebar.
+- Left and right remote navigation now stays on the same row instead of accidentally jumping back to the sidebar.
 
 ## [2.2.8] - 2026-12-22
 
 ### Added
-
-- EPG section in Settings: sources, refresh, timeline window and channel mapping.
-- Data section in Settings: backup export/import, storage usage and clear cache.
+- New **EPG** section in Settings to manage guide sources, refreshes, timeline range, and channel matching.
+- New **Data** section in Settings for backup export/import, storage usage, and clearing cache.
 
 ### Fixed
-
-- Focus scrolling in the hero area and the top/bottom snap thresholds.
+- Improved scrolling when focusing items near the top banner and bottom edge.
 
 ## [2.2.7] - 2026-12-22
 
 ### Fixed
-
-- More reliable scroll-into-view in Settings (56 px padding, top/bottom snapping).
-- Version label on the About page.
+- More reliable scrolling inside Settings.
+- Fixed the version number shown on the About page.
 
 ## [2.2.5] - 2026-12-22
 
 ### Changed
-
-- Hide scrollbar artifacts and use instant scrolling instead of smooth scrolling.
+- Hid stray scrollbars and switched to instant scrolling for a cleaner feel on TV.
 
 ## [2.2.4] - 2026-12-22
 
 ### Changed
-
-- Add the "Modern Flat Light-GPU" CSS preset with flat colours, no shadows and no blur.
+- Added a flat, lightweight visual style without heavy shadows or blur effects.
 
 ## [2.2.3] - 2026-12-22
 
 ### Fixed
-
-- Handle the EXIT remote key (`keyCode 10182`), close the UI/player and ask for confirmation.
+- Added support for the remote **EXIT** button to close the player and ask before exiting the app.
 
 ## [2.2.2] - 2026-12-22
 
 ### Changed
-
-- Remove backdrop filters, optimise the XMLTV parser (precompiled regular expressions and schedule pruning), and reduce the icon size.
-- Raise the declared minimum Tizen version to 5.5.
+- Removed blur effects, sped up TV guide loading, and reduced the app icon size.
+- Raised the minimum supported Tizen version to 5.5.

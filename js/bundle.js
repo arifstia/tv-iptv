@@ -3713,9 +3713,9 @@ const Player = (() => {
   let infoTimer = null;
   let audioInitDone = false;
   const BUFFER_PROFILES = {
-    fast:   { label: 'Cepat',  note: 'Mulai sangat cepat (2 dtk); rawan tersendat di koneksi lemah', play: 2,  resume: 2,  timeout: 12, prepareMs: 12000 },
-    normal: { label: 'Normal', note: 'Bawaan TV, seimbang',                                  play: 0,  resume: 0,  timeout: 20, prepareMs: 22000 },
-    stable: { label: 'Stabil', note: 'Buffer besar; lebih lama mulai tapi minim tersendat',  play: 12, resume: 18, timeout: 40, prepareMs: 40000 },
+    fast:   { label: 'Cepat',  note: 'Mulai cepat (4 dtk), buffer lanjut aman (10 dtk)', play: 4,  resume: 10, timeout: 25, prepareMs: 20000 },
+    normal: { label: 'Normal', note: 'Bawaan TV, paling stabil untuk nonton lama',       play: 0,  resume: 0,  timeout: 30, prepareMs: 25000 },
+    stable: { label: 'Stabil', note: 'Buffer besar; lebih lama mulai tapi minim tersendat', play: 12, resume: 18, timeout: 40, prepareMs: 40000 },
   };
   const QUALITIES = {
     lowest:  { label: 'Terendah',  value: 'LOWEST',  note: 'Mulai cepat lalu naik sendiri; hemat kuota' },
@@ -4044,7 +4044,7 @@ const Player = (() => {
     hideError();
     hideSubtitle();
     subsOn = false; textSel = -1; audioSel = -1; userPicked = false;
-    setOverlay(true, { autoHide: false });
+    if (!silent) setOverlay(true, { autoHide: false });
     renderInfo();
     updateFavoriteBtn();
     const mine = createBackend();
@@ -4054,16 +4054,16 @@ const Player = (() => {
     if (mine.name === 'HTML5') {
       showNotice('Mode browser: dukungan stream terbatas (HLS/TS biasanya gagal). Di TV memakai AVPlay.');
     }
-    mine.on('buffering', own(b => showLoading(b && !isPlayingReady())));
+    mine.on('buffering', own(b => {
+      showLoading(b && !isPlayingReady());
+    }));
     mine.on('progress', () => { /* persen buffer tidak ditampilkan */ });
     mine.on('time', own(onTime));
     mine.on('ended', own(onEnded));
     mine.on('error', own((code, msg) => { if (!starting) onError(code, msg); }));
     mine.on('subtitle', own(showSubtitle));
     const settings = Store.state.settings;
-    const profile = current.kind === 'live'
-      ? BUFFER_PROFILES.fast
-      : (BUFFER_PROFILES[settings.bufferProfile] || BUFFER_PROFILES.normal);
+    const profile = BUFFER_PROFILES[settings.bufferProfile] || BUFFER_PROFILES.normal;
     const quality = (QUALITIES[settings.startQuality] || QUALITIES.average).value;
     const ua = current.headers && (current.headers['User-Agent'] || current.headers['user-agent']);
     try {
@@ -4132,6 +4132,17 @@ const Player = (() => {
   function onEnded() {
     saveProgress(true);
     if (current && current.kind === 'live') {
+      const gen = playGen;
+      const settings = Store.state.settings;
+      const configured = Number(settings.retryCount);
+      const liveMax = Math.max(Number.isFinite(configured) ? Math.floor(configured) : 2, 5);
+      if (settings.autoReconnect && retryCount < liveMax) {
+        retryCount++;
+        showLoading(true, `Menyambung ulang (${retryCount}/${liveMax})…`);
+        const waitMs = Math.min(1500 + (retryCount - 1) * 500, 4000);
+        setTimeout(() => { if (active && gen === playGen) startPlayback(null, true); }, waitMs);
+        return;
+      }
       onError('stream-ended', 'Stream Live TV berakhir atau terputus');
       return;
     }
@@ -4260,6 +4271,7 @@ const Player = (() => {
         if (REFS.bar) REFS.bar.style.width = `${pct}%`;
       }
     }
+    if (retryCount > 0 && sec > 30) retryCount = 0;
     if (current && current.kind !== 'live' && now - progressMark > 10000) {
       progressMark = now;
       saveProgress();

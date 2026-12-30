@@ -3385,3 +3385,11 @@ body::-webkit-scrollbar,
   background: rgba(255, 255, 255, 0.14) !important;
   color: #e2e8f0 !important;
 }
+
+/* === Fix v2.3.4: Kontras tombol Try again di popup error === */
+.error-actions .btn-primary.is-focused,
+.pc-btn.is-focused {
+  color: #111827 !important;
+  background: #facc15 !important;
+  border-color: #ffffff !important;
+}
