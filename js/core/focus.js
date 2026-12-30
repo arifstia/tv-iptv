@@ -13,10 +13,8 @@ const Focus = (() => {
     if (!el || el.disabled) return false;
     if (el.getAttribute('aria-hidden') === 'true') return false;
     if (el.closest('[data-focus-skip="true"]')) return false;
-    // Cek kotak dulu (murah); getComputedStyle baru dipakai kalau perlu.
-    if (!el.getClientRects().length) return false;
-    const style = getComputedStyle(el);
-    return style.display !== 'none' && style.visibility !== 'hidden';
+    if (el.offsetParent === null && getComputedStyle(el).position !== 'fixed') return false;
+    return true;
   }
 
   /*
@@ -139,7 +137,7 @@ const Focus = (() => {
 
   function buildNav(host, list) {
     const nodes = list.filter(el => host.contains(el));
-    if (nodes.length < 24) return null;
+    if (nodes.length < 8) return null;
     const rects = nodes.map(el => el.getBoundingClientRect());
     let tol = 0;
     for (const r of rects) { if (r.height) { tol = Math.max(10, r.height * 0.45); break; } }
@@ -223,7 +221,7 @@ const Focus = (() => {
 
     // Daftar besar di dalam grid: lompat per indeks (murah & presisi).
     const host = current.closest('[data-grid-host]');
-    if (host && list.length > 180) {
+    if (host) {
       const res = moveByGrid(direction, host, list);
       if (res !== null) return res;
     }

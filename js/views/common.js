@@ -11,6 +11,7 @@ const V = (() => {
   function mount(root, html) {
     root.innerHTML = html;
     root.scrollTop = 0;
+    if (window.LazyLogos) window.LazyLogos.scan(root);
     return root;
   }
 
@@ -209,8 +210,10 @@ const V = (() => {
     </section>`;
   }
 
+  const MAX_DOM_CARDS = 72;
+
   function grid(host, items, renderFn, { batch = 24 } = {}) {
-    const state = { items, renderFn, shown: 0, batch };
+    const state = { items, renderFn, start: 0, end: 0, batch };
     grids.set(host, state);
     host.setAttribute('data-grid-host', '1');
     host.innerHTML = '';
@@ -220,23 +223,53 @@ const V = (() => {
 
   function appendBatch(host) {
     const st = grids.get(host);
-    if (!st) return;
-    const end = Math.min(st.items.length, st.shown + st.batch);
+    if (!st || st.end >= st.items.length) return;
+    const nextEnd = Math.min(st.items.length, st.end + st.batch);
     const frag = document.createElement('div');
-    frag.className = 'grid-fragment';
-    frag.innerHTML = st.items.slice(st.shown, end).map(st.renderFn).join('');
+    frag.innerHTML = st.items.slice(st.end, nextEnd).map(st.renderFn).join('');
     while (frag.firstChild) host.appendChild(frag.firstChild);
-    st.shown = end;
+    st.end = nextEnd;
+    let over = (st.end - st.start) - MAX_DOM_CARDS;
+    if (over > 0) {
+      const drop = Math.min(over, st.batch);
+      for (let i = 0; i < drop; i++) {
+        if (host.firstElementChild) host.removeChild(host.firstElementChild);
+      }
+      st.start += drop;
+    }
+    if (window.LazyLogos) window.LazyLogos.scan(host);
+  }
+
+  function prependBatch(host) {
+    const st = grids.get(host);
+    if (!st || st.start <= 0) return;
+    const nextStart = Math.max(0, st.start - st.batch);
+    const frag = document.createElement('div');
+    frag.innerHTML = st.items.slice(nextStart, st.start).map(st.renderFn).join('');
+    const first = host.firstChild;
+    while (frag.firstChild) host.insertBefore(frag.firstChild, first);
+    const addedCount = st.start - nextStart;
+    st.start = nextStart;
+    let over = (st.end - st.start) - MAX_DOM_CARDS;
+    if (over > 0) {
+      const drop = Math.min(over, addedCount);
+      for (let i = 0; i < drop; i++) {
+        if (host.lastElementChild) host.removeChild(host.lastElementChild);
+      }
+      st.end -= drop;
+    }
+    if (window.LazyLogos) window.LazyLogos.scan(host);
   }
 
   document.addEventListener('focus:change', ev => {
     const host = ev.detail && ev.detail.el && ev.detail.el.closest('[data-grid-host]');
     if (!host) return;
     const st = grids.get(host);
-    if (!st || st.shown >= st.items.length) return;
+    if (!st) return;
     const focusables = host.querySelectorAll('[data-focusable="true"]');
     const idx = Array.prototype.indexOf.call(focusables, ev.detail.el);
-    if (idx >= focusables.length - 18) appendBatch(host);
+    if (st.end < st.items.length && idx >= focusables.length - 12) appendBatch(host);
+    else if (st.start > 0 && idx <= 6) prependBatch(host);
   });
 
   // Ganti <img> rusak dengan inisial, sekali untuk semua view.

@@ -44,11 +44,12 @@ const Player = (() => {
   let lastTuning = [];
   let clockTimer = null;
   let infoTimer = null;
+  let audioInitDone = false;
 
   // ------------------------------------------------------------- profil buffer
   // play/resume dalam detik; 0 = pakai bawaan TV (±10 dtk). Minimum aman ±4 dtk.
   const BUFFER_PROFILES = {
-    fast:   { label: 'Cepat',  note: 'Mulai lebih cepat; rawan tersendat di koneksi lemah', play: 4,  resume: 6,  timeout: 15, prepareMs: 15000 },
+    fast:   { label: 'Cepat',  note: 'Mulai sangat cepat (2 dtk); rawan tersendat di koneksi lemah', play: 2,  resume: 2,  timeout: 12, prepareMs: 12000 },
     normal: { label: 'Normal', note: 'Bawaan TV, seimbang',                                  play: 0,  resume: 0,  timeout: 20, prepareMs: 22000 },
     stable: { label: 'Stabil', note: 'Buffer besar; lebih lama mulai tapi minim tersendat',  play: 12, resume: 18, timeout: 40, prepareMs: 40000 },
   };
@@ -322,6 +323,7 @@ const Player = (() => {
     REFS.controls = $('#player-controls');
     REFS.title = $('#pi-title');
     REFS.chno = $('#pi-number');
+    REFS.group = $('#pi-group');
     REFS.logo = $('#pi-logo');
     REFS.now = $('#pi-now');
     REFS.next = $('#pi-next');
@@ -440,17 +442,24 @@ const Player = (() => {
       starting = false;
       showLoading(false);
       applyAspect(settings.aspect);
-      setVolume(volume, { persist: false });
-      setMuted(muted, { persist: false });
+      if (!audioInitDone) {
+        audioInitDone = true;
+        setVolume(volume, { persist: false });
+        setMuted(muted, { persist: false });
+      }
 
       const seekTo = startAt != null ? startAt : resumePosition(current);
       if (seekTo > 0) {
         setTimeout(() => { if (gen === playGen) { try { mine.seek(seekTo); } catch (e) { /* ignore */ } } }, 600);
         toast(`Melanjutkan dari ${U.fmtClock(seekTo)}`);
       }
-      scheduleTrackPrefs(gen);
       scheduleOverlayHide();
-      App.renderPlayerContext(current);
+      // Tunda tugas non-kritis agar decode frame pertama lebih cepat & ringan
+      setTimeout(() => {
+        if (gen !== playGen || !active) return;
+        scheduleTrackPrefs(gen);
+        App.renderPlayerContext(current);
+      }, 800);
     } catch (err) {
       if (gen !== playGen) return;
       starting = false;
@@ -602,6 +611,10 @@ const Player = (() => {
     REFS.title.textContent = current.title;
     REFS.chno.textContent = current.chno ? String(current.chno) : '';
     REFS.chno.classList.toggle('hidden', !current.chno);
+    if (REFS.group) {
+      REFS.group.textContent = current.group ? String(current.group) : '';
+      REFS.group.classList.toggle('hidden', !current.group);
+    }
     if (current.logo) {
       REFS.logo.innerHTML = `<img src="${U.escapeHtml(current.logo)}" alt="" onerror="this.parentNode.classList.add('no-logo');this.remove()">`;
       REFS.logo.classList.remove('no-logo');
@@ -743,6 +756,55 @@ const Player = (() => {
         <span class="zap-now-title">${U.escapeHtml(info.now.t)}</span>
         <span class="zap-bar"><i style="width:${pct}%"></i></span>
       </span>${nextLine}`;
+  }
+
+
+  function openGroups() {
+    if (typeof Library === 'undefined') return;
+    closeZap(); closeEpg(); closeTracks();
+    const allLive = (Library.filter ? Library.filter({ kind: 'live' }) : Library.all()) || [];
+    const favs = (Library.favorites ? Library.favorites() : []) || [];
+    const rawGroups = (Library.groups ? Library.groups({ kind: 'live' }) : []) || [];
+    const items = [
+      { label: 'Semua channel', value: '__ALL__', note: allLive.length + ' channel' },
+    ];
+    if (favs.length) {
+      items.push({ label: '★ Favorit', value: '__FAV__', note: favs.length + ' channel' });
+    }
+    rawGroups.forEach(g => {
+      const name = typeof g === 'string' ? g : g.name;
+      const cnt = typeof g === 'object' && g.count != null ? g.count : '';
+      if (name) items.push({ label: name, value: name, note: cnt !== '' ? (cnt + ' channel') : '' });
+    });
+
+    UI.choice({
+      title: 'Grup Channel',
+      subtitle: 'Ganti kategori tanpa keluar ke menu utama',
+      width: '540px',
+      items,
+    }).then(choice => {
+      if (!choice) return;
+      let nextList = [];
+      let label = choice;
+      if (choice === '__ALL__') {
+        nextList = allLive.slice();
+        label = 'Semua channel';
+      } else if (choice === '__FAV__') {
+        nextList = favs.slice();
+        label = 'Favorit';
+      } else {
+        nextList = (Library.groupChannels ? Library.groupChannels(choice) : allLive.filter(c => c.group === choice)) || [];
+      }
+      if (!nextList.length) {
+        toast('Grup "' + label + '" kosong');
+        return;
+      }
+      list = nextList;
+      const curIdx = current ? list.findIndex(c => c.key === current.key) : -1;
+      index = curIdx >= 0 ? curIdx : 0;
+      toast('Grup: ' + label + ' (' + list.length + ' channel)');
+      openZap();
+    });
   }
 
   function openZap() {
@@ -1243,6 +1305,7 @@ const Player = (() => {
     else if (name === 'prev') zap(-1);
     else if (name === 'next') zap(1);
     else if (name === 'mute') { setMuted(!muted); showVolume(); }
+    else if (name === 'groups') openGroups();
     else if (name === 'favorite') toggleFavorite();
     else if (name === 'list') openZap();
     else if (name === 'epg') openEpg();
@@ -1338,8 +1401,12 @@ const Player = (() => {
 
   function updateClock() {
     const text = U.fmtHourMinute();
+    const show = Store && Store.state && Store.state.settings ? Store.state.settings.showClock !== false : true;
     if (REFS.clock) REFS.clock.textContent = text;
-    if (REFS.topClock) REFS.topClock.textContent = text;
+    if (REFS.topClock) {
+      REFS.topClock.textContent = text;
+      REFS.topClock.style.display = show ? '' : 'none';
+    }
   }
 
   /**

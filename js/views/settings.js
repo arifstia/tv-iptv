@@ -63,6 +63,7 @@ const SettingsView = (() => {
           row('startup', 'Halaman awal', 'Saat aplikasi dibuka', V.esc(startupLabel(s.startup))),
           row('text-size', 'Ukuran teks', 'Besar kecilnya tulisan di seluruh aplikasi', V.esc(Theme.sizeLabel(s.textSize))),
           row('toggle-numbers', 'Tampilkan nomor channel', 'Nomor dari tvg-chno bila ada', onOff(s.showChannelNumbers)),
+          row('toggle-clock', 'Jam layar (kanan atas)', 'Tampilkan jam saat menonton siaran', onOff(s.showClock !== false)),
           row('toggle-motion', 'Mode ringan', 'Matikan animasi & efek berat untuk TV lambat', onOff(s.reduceMotion)),
         ])}
 
@@ -73,7 +74,7 @@ const SettingsView = (() => {
             ${Theme.LIST.map(t => `
               <button class="theme-swatch ${Theme.currentTheme() === t.id ? 'is-active' : ''}"
                 data-focusable="true" data-act="theme" data-value="${t.id}">
-                <span class="theme-dot" style="--sw1:${t.c1};--sw2:${t.c2}" aria-hidden="true"></span>
+                
                 <span><span class="theme-name">${V.esc(t.name)}</span>
                 <span class="theme-note">${V.esc(t.note)}</span></span>
               </button>`).join('')}
@@ -254,6 +255,14 @@ const SettingsView = (() => {
         break;
       case 'toggle-numbers':
         Store.patchSettings({ showChannelNumbers: !s.showChannelNumbers });
+        rerender(act);
+        break;
+      case 'toggle-clock':
+        Store.patchSettings({ showClock: s.showClock === false });
+        {
+          const clk = document.getElementById('player-clock');
+          if (clk) clk.style.display = Store.state.settings.showClock !== false ? '' : 'none';
+        }
         rerender(act);
         break;
       case 'toggle-motion':

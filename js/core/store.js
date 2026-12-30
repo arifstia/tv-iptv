@@ -12,12 +12,13 @@ const Store = (() => {
     retryCount: 2,
     bufferMs: 4000,
     bufferProfile: 'normal',    // fast | normal | stable
-    startQuality: 'average',    // lowest | average | highest (stream adaptif)
+    startQuality: 'lowest',    // lowest | average | highest (stream adaptif)
     audioLang: '',              // '' = otomatis
     subLang: 'off',             // off | kode bahasa
     subSize: 'md',              // sm | md | lg
     aspect: 'fit',              // fit | fill | 16:9 | 4:3
     showChannelNumbers: true,
+    showClock: true,
     startup: 'home',            // home | last | live
     epgGridHours: 3,
     autoUpdatePlaylists: true,

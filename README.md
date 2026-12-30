@@ -224,3 +224,23 @@ text must be kept.
 The license covers the application code only. IPTV streams, playlists, logos and
 programme data belong to their respective providers - use only sources you are
 allowed to access.
+
+## v2.3.3 Highlights (Lite Performance & QR Phone Login)
+
+- **Performance:** heavy CSS effects (`box-shadow`, `filter`, `transition`, infinite animations) disabled globally, bounded **72-card sliding-window** grid rendering, global `MutationObserver` removed in favor of explicit `LazyLogos.scan(host)`, XMLTV EPG window trimmed to **24h / 40,000 programmes**, and `focus.js` index navigation enabled for grids with ≥ 8 items.
+- **Single JS Bundle:** all 32 modular JS files are bundled into `js/bundle.js` for faster Tizen startup. Rebuild anytime after editing source modules:
+  ```bash
+  python3 tools/build-bundle.py
+  ```
+- **QR Phone Login:** open **Playlists → QR Ponsel** (or **+ Tambah → Login / Kirim via QR Ponsel**) to send Xtream credentials, M3U URLs, XMLTV EPG URLs, and player preferences from your phone.
+
+## v2.3.3 Highlights (Lite Performance, Fast-Zapping & QR Phone Login)
+
+- **Performance:** heavy CSS effects (`box-shadow`, `filter`, `transition`, infinite animations) disabled globally, bounded **72-card sliding-window** grid rendering, global `MutationObserver` removed in favor of explicit `LazyLogos.scan(host)`, XMLTV EPG window trimmed to **24h / 40,000 programmes**, and `focus.js` index navigation enabled for grids with ≥ 8 items.
+- **Fast-Zapping Live TV:** **`2s / 2s`** buffer profile for Live TV, default `startQuality: 'lowest'`, non-critical post-play tasks deferred by `800 ms`, and volume applied once per session.
+- **Single JS Bundle:** all 32 modular JS files are bundled into `js/bundle.js`. Rebuild anytime after editing source modules:
+  ```bash
+  python3 tools/build-bundle.py
+  ```
+- **QR Phone Login:** open **Playlists → QR Ponsel** (or **+ Tambah → Login / Kirim via QR Ponsel**) to send Xtream credentials, M3U URLs, XMLTV EPG URLs, and player preferences from your phone.
+- **Unified Compact Player Dock:** merged `#player-info` and `#player-controls`, added channel group badge (`#pi-group`), in-player **`Grup`** switcher (without auto-play), text-only theme picker, and player wall-clock toggle in Settings.

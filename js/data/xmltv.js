@@ -50,10 +50,10 @@ const XMLTV = (() => {
   }
 
   function parse(text, opts = {}) {
-    const maxPrograms = opts.maxPrograms > 0 ? opts.maxPrograms : 120000;
+    const maxPrograms = opts.maxPrograms > 0 ? opts.maxPrograms : 40000;
     const keepAll = opts.keepAll === true;
     const pastHours = opts.pastHours != null ? opts.pastHours : 6;
-    const futureHours = opts.futureHours != null ? opts.futureHours : 72;
+    const futureHours = opts.futureHours != null ? opts.futureHours : 24;
     const nowMs = opts.nowMs != null ? opts.nowMs : Date.now();
     const minEndMs = nowMs - pastHours * HOUR_MS;
     const maxStartMs = nowMs + futureHours * HOUR_MS;
@@ -114,7 +114,7 @@ const XMLTV = (() => {
           const title = titleMatch ? U.stripTags(titleMatch[1]) : '';
           if (title) {
             const descMatch = RE_DESC.exec(inner);
-            const desc = descMatch ? U.stripTags(descMatch[1]).slice(0, 600) : '';
+            const desc = descMatch ? U.stripTags(descMatch[1]).slice(0, 240) : '';
             const categories = [];
             RE_CATEGORY.lastIndex = 0;
             let cm;
@@ -157,7 +157,7 @@ const XMLTV = (() => {
   async function parseAsync(text, opts = {}) {
     const source = String(text || '');
     const batchSize = Math.max(50, Math.min(500, Number(opts.batchSize) || 300));
-    const maxPrograms = opts.maxPrograms > 0 ? opts.maxPrograms : 120000;
+    const maxPrograms = opts.maxPrograms > 0 ? opts.maxPrograms : 40000;
     const firstProgramme = source.indexOf('<programme');
     const channelPart = firstProgramme < 0 ? source : source.slice(0, firstProgramme);
     const channelResult = parse(channelPart, Object.assign({}, opts, { maxPrograms: 1 }));

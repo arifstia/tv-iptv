@@ -31,6 +31,7 @@ const PlaylistsView = (() => {
         <div><h1>Playlist</h1><p>${list.length} playlist · ${enabled} aktif</p></div>
         <div class="head-actions">
           <button class="tool-btn tool-primary" data-focusable="true" data-act="pl-add">+ Tambah</button>
+          <button class="tool-btn" data-focusable="true" data-act="pl-qr">QR Ponsel</button>
           <button class="tool-btn" data-focusable="true" data-act="pl-refresh-all"><span class="ico">⟳</span>Refresh semua</button>
         </div>`)}
 
@@ -92,6 +93,7 @@ const PlaylistsView = (() => {
     const name = act.dataset.act;
 
     if (name === 'pl-add') { addFlow(root); return; }
+    if (name === 'pl-qr') { if (window.QrLogin) window.QrLogin.open(root); return; }
     if (name === 'pl-refresh-all') { refreshAll(root); return; }
     if (!id) return;
 
@@ -170,10 +172,12 @@ const PlaylistsView = (() => {
       items: [
         { label: 'URL M3U / M3U8', value: 'm3u', note: 'Tempel alamat playlist' },
         { label: 'Xtream Codes API', value: 'xtream', note: 'Server + username + password — Live, Film, dan Series' },
+        { label: 'Login / Kirim via QR Ponsel', value: 'qr', note: 'Scan QR dari kamera HP tanpa mengetik di remote TV' },
       ],
     });
     if (type == null) return;
-    if (type === 'xtream') await xtreamFlow(root);
+    if (type === 'qr') { if (window.QrLogin) await window.QrLogin.open(root); }
+    else if (type === 'xtream') await xtreamFlow(root);
     else await m3uFlow(root);
   }
 

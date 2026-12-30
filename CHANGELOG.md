@@ -1,5 +1,44 @@
 # Changelog
 
+## [2.3.3] - 2026-12-30
+
+### Performance
+
+- Disable heavy CSS effects globally in `css/app.css`: active `box-shadow` (75 → 0), `filter` (8 → 0), `transition` (24 → 0), `backdrop-filter` (0), and infinite/entrance animations (15 → 2, keeping only loading `spin`). Use a lightweight `#facc15` focus outline.
+- Replace progressive-only channel grid appending with bounded sliding-window rendering (`MAX_DOM_CARDS = 72`, batch 24) in `js/views/common.js` (`appendBatch` / `prependBatch`).
+- Remove global `MutationObserver` on `document.documentElement` in `js/core/lazy.js`; switch to explicit `LazyLogos.scan(host)` invoked only after `mount()`, `appendBatch()`, and `prependBatch()`.
+- Narrow default XMLTV EPG retention in `js/data/xmltv.js`: `futureHours` 72h → 24h, `maxPrograms` 120,000 → 40,000, and programme `desc` cap 600 → 240 characters.
+- Optimize spatial focus in `js/core/focus.js`: fast-path `visible()` via `offsetParent` before `getComputedStyle`, and enable index-based `moveByGrid()` for any `[data-grid-host]` with ≥ 8 items.
+- Bundle all 32 modular JavaScript files into a single `js/bundle.js` via `tools/build-bundle.py` (33/33 JS files pass `node --check`).
+
+### Playback (Fast-Zapping)
+
+- Lower Live TV `BUFFER_PROFILES.fast` from `4s / 6s` to **`2s / 2s`** (`timeout: 12s`, `prepareMs: 12000`) for faster channel switching. Movies/Series keep the user's configured buffer profile.
+- Set default `startQuality` in `js/core/store.js` from `'average'` to `'lowest'` so the first segment renders quickly and scales up automatically.
+- Defer non-critical post-play tasks (`scheduleTrackPrefs()` and `App.renderPlayerContext()`) by `800 ms` (guarded by `gen === playGen`) to avoid CPU contention during first-frame decode.
+- Apply `setVolume()` / `setMuted()` once per player session instead of on every channel zap.
+
+### Added
+
+- **Login / Kirim via QR Ponsel** (`js/data/qr.js`), accessible from **Playlist → QR Ponsel** and **+ Tambah → Login / Kirim via QR Ponsel**. Supports 6-digit pairing code, configurable Cloudflare Worker URL (`https://tv-iptv-sync.arifstia90.workers.dev`), Xtream Codes login, M3U URL import, XMLTV EPG URL import, and buffer/aspect preferences. Polling runs only while the modal is open.
+- **In-player Group Switcher** (`#btn-groups` / `openGroups()`): replaces the `Bisu` button in the player bar (hardware remote Mute remains active). Switches active group (`Semua channel`, `Favorit`, and all live categories) **without auto-playing** a new channel, keeping the current stream running while opening the group's channel list.
+- **Channel Group Badge** (`#pi-group`) inside the player info bar alongside channel number and backend badge.
+- **Player Wall Clock Toggle** (`Jam layar (kanan atas)`) in **Settings → Tampilan** (`showClock` in `Store`).
+- `tools/build-bundle.py` helper script to rebuild `js/bundle.js` from modular source files.
+
+### Fixed & UI Polish
+
+- Remove overlapping white play triangle (`.brand-mark::after`) on top of the sidebar `TV` brand mark.
+- Convert **Tema warna** cards in Settings to clean centered **text-only** buttons (removed `.theme-dot` dark swatch box).
+- Restore invisible sidebar clock text (`.clock-time`) caused by `-webkit-background-clip: text; color: transparent;` and ensure `.sidebar-foot` (clock, date, connection status, channel count, version) is crisp and visible below **Kelola channel**.
+- Enlarge sidebar navigation icons (`.nav-ico` `34px → 44px`, SVG `19/17px → 26/24px`).
+- Shrink top-right player wall clock (`.player-clock` `1.5rem → 1.05rem`).
+- Merge `#player-info` and `#player-controls` into one compact unified bottom dock and restore visible accent color on `#pi-progress-bar`.
+
+### Changed
+
+- Bump widget manifest version in `config.xml` from `2.3.2` to `2.3.3`.
+
 ## [2.3.2] - 2026-12-29
 
 ### Performance

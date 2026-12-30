@@ -126,6 +126,7 @@
         <div class="pi-text">
           <div class="pi-top">
             <span id="pi-number" class="pi-number hidden"></span>
+            <span id="pi-group" class="badge badge-dim hidden"></span>
             <span id="pi-quality" class="badge badge-info"></span>
             <span id="pi-clock" class="pi-clock"></span>
           </div>
@@ -154,9 +155,9 @@
         <span class="pc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3.6 2.62 5.31 5.86.85-4.24 4.13 1 5.84L12 16.98l-5.24 2.75 1-5.84L3.52 9.76l5.86-.85z"/></svg></span>
         <span class="pc-label">Favorit</span>
       </button>
-      <button id="btn-mute" class="pc-btn" data-focusable="true" data-player-action="mute" aria-label="Bisu">
-        <span class="pc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.4h3.4L12 5.2v13.6L7.4 14.6H4z"/><path d="M15.4 9.2a4 4 0 0 1 0 5.6"/><path d="M18 6.6a7.4 7.4 0 0 1 0 10.8"/></svg></span>
-        <span class="pc-label">Bisu</span>
+      <button id="btn-groups" class="pc-btn" data-focusable="true" data-player-action="groups" aria-label="Grup channel">
+        <span class="pc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg></span>
+        <span class="pc-label">Grup</span>
       </button>
       <button class="pc-btn" data-focusable="true" data-player-action="list" aria-label="Daftar channel">
         <span class="pc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 6h12M8.5 12h12M8.5 18h12"/><circle cx="4" cy="6" r="1.3" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1.3" fill="currentColor" stroke="none"/></svg></span>
@@ -193,40 +194,6 @@
     <div class="chno-num"></div>
     <div class="chno-name"></div>
   </div>
-
-  <script src="js/core/util.js"></script>
-  <script src="js/core/hash.js"></script>
-  <script src="js/core/db.js"></script>
-  <script src="js/core/store.js"></script>
-  <script src="js/core/theme.js"></script>
-  <script src="js/core/i18n.js"></script>
-  <script src="js/core/keys.js"></script>
-  <script src="js/core/focus.js"></script>
-  <script src="js/core/ui.js"></script>
-
-  <script src="js/data/net.js"></script>
-  <script src="js/data/m3u.js"></script>
-  <script src="js/data/xmltv.js"></script>
-  <script src="js/data/xtream.js"></script>
-  <script src="js/data/playlists.js"></script>
-  <script src="js/data/epg.js"></script>
-  <script src="js/data/library.js"></script>
-  <script src="js/data/backup.js"></script>
-
-  <script src="js/player.js"></script>
-  <script src="js/reminder.js"></script>
-
-  <script src="js/views/common.js"></script>
-  <script src="js/views/home.js"></script>
-  <script src="js/views/browse.js"></script>
-  <script src="js/views/epg.js"></script>
-  <script src="js/views/manage.js"></script>
-  <script src="js/views/search.js"></script>
-  <script src="js/views/playlists.js"></script>
-  <script src="js/views/epg-sources.js"></script>
-  <script src="js/views/epg-map.js"></script>
-  <script src="js/views/settings.js"></script>
-
-  <script src="js/app.js"></script>
+  <script src="js/bundle.js"></script>
 </body>
 </html>

@@ -223,3 +223,23 @@ wajib tetap disertakan.
 
 Lisensi ini hanya berlaku untuk kode aplikasi. Stream, playlist, logo, dan data
 acara IPTV tetap milik penyedianya masing-masing — pakai sumber yang sah/berizin.
+
+## Pembaruan v2.3.3 (Mode Ringan & QR Ponsel)
+
+- **Optimasi Performa:** efek CSS berat dimatikan global, grid memakai *sliding-window* maks. **72 kartu DOM**, `MutationObserver` global dilepas, jendela EPG default dipersempit ke **24 jam** (`40.000` programme), dan navigasi `focus.js` memakai *fast-path* indeks.
+- **Single Bundle:** semua 32 modul JS digabung menjadi `js/bundle.js` untuk mempercepat *startup*. Untuk membangun ulang setelah mengedit file di `js/core`, `js/data`, atau `js/views`, jalankan:
+  ```bash
+  python3 tools/build-bundle.py
+  ```
+- **Login via QR Ponsel:** buka menu **Playlist → QR Ponsel** (atau **+ Tambah → Login / Kirim via QR Ponsel**) untuk mengirim akun Xtream, URL M3U, EPG XMLTV, dan setelan pemutar langsung dari HP.
+
+## Pembaruan v2.3.3 (Mode Ringan, Fast-Zapping & QR Ponsel)
+
+- **Optimasi Performa:** efek CSS berat dimatikan global, grid memakai *sliding-window* maks. **72 kartu DOM**, `MutationObserver` global dilepas, EPG default **24 jam / 40.000 programme**, dan navigasi `focus.js` memakai *fast-path* indeks mulai 8 kartu.
+- **Fast-Zapping Live TV:** buffer mulai/lanjut **`2/2 detik`**, default `startQuality: 'lowest'`, tugas non-kritis ditunda `800 ms` setelah video mulai.
+- **Single Bundle:** semua 32 modul JS digabung menjadi `js/bundle.js`. Untuk membangun ulang setelah mengedit source:
+  ```bash
+  python3 tools/build-bundle.py
+  ```
+- **Login via QR Ponsel:** buka **Playlist → QR Ponsel** (atau **+ Tambah → Login / Kirim via QR Ponsel**) untuk mengirim akun Xtream, URL M3U, EPG XMLTV, dan setelan dari HP.
+- **Kontrol Pemutar Terpadu:** info saluran dan kontrol digabung menjadi 1 kotak ringkas, dilengkapi badge grup (`#pi-group`), tombol **`Grup`** (ganti kategori tanpa *auto-play*), serta toggle **`Jam layar (kanan atas)`** di Pengaturan.
