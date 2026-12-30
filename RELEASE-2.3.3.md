@@ -1,21 +1,33 @@
 # TV IPTV 2.3.3
 
-Rilis fokus performa (Lite + Fast-Zapping), UX layar TV, dan penambahan **Login via QR Ponsel** untuk Samsung Smart TV Tizen 5.0–10+.
+A faster, lighter and friendlier update for your Samsung Smart TV (Tizen 5.0–10+).
 
-## Ringkasan Perubahan
+## What's new
 
-- **Performa UI & DOM**: efek CSS berat dimatikan global (`box-shadow`, `filter`, `transition`, animasi *infinite*), *sliding-window* grid maks. **72 kartu DOM**, `MutationObserver` global dilepas, EPG default `24 jam / 40.000 programme`, `focus.js` *fast-path* indeks mulai 8 kartu, dan 32 file JS digabung ke `js/bundle.js`.
-- **Fast-Zapping Playback**: buffer Live TV **`2/2 detik`**, default `startQuality: 'lowest'`, `scheduleTrackPrefs` & `App.renderPlayerContext` ditunda `800 ms`, serta `setVolume`/`setMuted` hanya dipanggil sekali per sesi.
-- **QR Ponsel**: kirim akun Xtream, URL M3U, EPG XMLTV, dan setelan langsung dari HP lewat menu **Playlist → QR Ponsel**.
-- **Panel Pemutar Terpadu & Grup**: `#player-info` + `#player-controls` digabung menjadi 1 kotak ringkas, dilengkapi badge grup (`#pi-group`) dan tombol **`Grup`** (menggantikan `Bisu`) yang mengganti daftar kategori **tanpa auto-play**.
-- **Polishing Tampilan**: ikon `TV` bersih tanpa segitiga tumpang tindih, menu **Tema warna** teks saja, teks bawah **Kelola channel** kembali jelas, ikon sidebar diperbesar (`44×44px`), serta jam pojok kanan atas diperkecil & bisa dimatikan di **Pengaturan → Tampilan**.
+- **QR Phone Login** — send your Xtream login, M3U playlist link, EPG link and settings straight from your phone instead of typing them with the TV remote. Open **Playlist → QR Ponsel** (or **+ Tambah → Login / Kirim via QR Ponsel**), scan the QR code, and enter the 6-digit code on your phone. Your TV fills everything in for you.
+- **New Groups button while watching TV** — the Mute button in the player bar is now the **Grup** button. Use it to switch between channel groups (All channels, Favorites and every live category) without leaving the show you are watching and without accidentally changing channels. The physical Mute button on your remote still mutes the TV as usual.
+- **Channel group name on screen** — the player bar now shows the name of the current channel group next to the channel number, so you always know where you are.
+- **Optional corner clock** — you can now hide or resize the clock in the top-right corner of the player from **Settings → Tampilan**.
 
-## Rebuild Bundle
+## Faster and lighter
 
-```bash
-python3 tools/build-bundle.py
-```
+- Menus and channel lists feel much lighter and smoother, even on older or slower Samsung TVs.
+- Channel switching is faster: Live TV starts playing in about 2 seconds, then improves the picture quality automatically.
+- Browsing large channel lists and big TV guides (EPG) uses much less memory, so the app stays responsive.
+- The TV guide now keeps a sensible amount of upcoming programme info by default, which makes it load faster.
 
-## Isi Paket `.wgt`
+## Look and feel
 
-5 file inti: `config.xml`, `icon.png`, `index.html`, `css/app.css`, `js/bundle.js`.
+- Fixed the overlapping play symbol on the **TV** logo in the sidebar.
+- The **Tema warna** picker now uses clean text buttons instead of small color boxes.
+- The clock, date, connection status, channel count and version under **Kelola channel** are visible again.
+- Sidebar menu icons are larger and easier to see from across the room.
+- The clock in the top-right corner while watching TV is smaller, and can be turned off in Settings.
+- The player info and controls are now combined into one tidy bar at the bottom of the screen.
+
+## Downloads
+
+- **TV-IPTV.wgt** — ready-to-install app package for Samsung Smart TV.
+- **TV-IPTV-v2.3.3-source.zip** — full source code.
+
+Enjoy!

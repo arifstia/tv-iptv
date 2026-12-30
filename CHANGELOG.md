@@ -2,42 +2,28 @@
 
 ## [2.3.3] - 2026-12-30
 
-### Performance
+### What's new
 
-- Disable heavy CSS effects globally in `css/app.css`: active `box-shadow` (75 → 0), `filter` (8 → 0), `transition` (24 → 0), `backdrop-filter` (0), and infinite/entrance animations (15 → 2, keeping only loading `spin`). Use a lightweight `#facc15` focus outline.
-- Replace progressive-only channel grid appending with bounded sliding-window rendering (`MAX_DOM_CARDS = 72`, batch 24) in `js/views/common.js` (`appendBatch` / `prependBatch`).
-- Remove global `MutationObserver` on `document.documentElement` in `js/core/lazy.js`; switch to explicit `LazyLogos.scan(host)` invoked only after `mount()`, `appendBatch()`, and `prependBatch()`.
-- Narrow default XMLTV EPG retention in `js/data/xmltv.js`: `futureHours` 72h → 24h, `maxPrograms` 120,000 → 40,000, and programme `desc` cap 600 → 240 characters.
-- Optimize spatial focus in `js/core/focus.js`: fast-path `visible()` via `offsetParent` before `getComputedStyle`, and enable index-based `moveByGrid()` for any `[data-grid-host]` with ≥ 8 items.
-- Bundle all 32 modular JavaScript files into a single `js/bundle.js` via `tools/build-bundle.py` (33/33 JS files pass `node --check`).
+- **QR Phone Login** — send your Xtream login, M3U playlist link, EPG link and settings straight from your phone instead of typing them with the TV remote. Open **Playlist → QR Ponsel** (or **+ Tambah → Login / Kirim via QR Ponsel**), scan the QR code, and enter the 6-digit code on your phone. Your TV fills everything in for you.
+- **New Groups button while watching TV** — the Mute button in the player bar is now the **Grup** button. Use it to switch between channel groups (All channels, Favorites and every live category) without leaving the show you are watching and without accidentally changing channels. The physical Mute button on your remote still mutes the TV as usual.
+- **Channel group name on screen** — the player bar now shows the name of the current channel group next to the channel number, so you always know where you are.
+- **Optional corner clock** — you can now hide or resize the clock in the top-right corner of the player from **Settings → Tampilan**.
 
-### Playback (Fast-Zapping)
+### Faster and lighter
 
-- Lower Live TV `BUFFER_PROFILES.fast` from `4s / 6s` to **`2s / 2s`** (`timeout: 12s`, `prepareMs: 12000`) for faster channel switching. Movies/Series keep the user's configured buffer profile.
-- Set default `startQuality` in `js/core/store.js` from `'average'` to `'lowest'` so the first segment renders quickly and scales up automatically.
-- Defer non-critical post-play tasks (`scheduleTrackPrefs()` and `App.renderPlayerContext()`) by `800 ms` (guarded by `gen === playGen`) to avoid CPU contention during first-frame decode.
-- Apply `setVolume()` / `setMuted()` once per player session instead of on every channel zap.
+- Menus and channel lists feel much lighter and smoother, even on older or slower Samsung TVs.
+- Channel switching is faster: Live TV starts playing in about 2 seconds, then improves the picture quality automatically.
+- Browsing large channel lists and big TV guides (EPG) uses much less memory, so the app stays responsive.
+- The TV guide now keeps a sensible amount of upcoming programme info by default, which makes it load faster.
 
-### Added
+### Look and feel
 
-- **Login / Kirim via QR Ponsel** (`js/data/qr.js`), accessible from **Playlist → QR Ponsel** and **+ Tambah → Login / Kirim via QR Ponsel**. Supports 6-digit pairing code, configurable Cloudflare Worker URL (`https://tv-iptv-sync.arifstia90.workers.dev`), Xtream Codes login, M3U URL import, XMLTV EPG URL import, and buffer/aspect preferences. Polling runs only while the modal is open.
-- **In-player Group Switcher** (`#btn-groups` / `openGroups()`): replaces the `Bisu` button in the player bar (hardware remote Mute remains active). Switches active group (`Semua channel`, `Favorit`, and all live categories) **without auto-playing** a new channel, keeping the current stream running while opening the group's channel list.
-- **Channel Group Badge** (`#pi-group`) inside the player info bar alongside channel number and backend badge.
-- **Player Wall Clock Toggle** (`Jam layar (kanan atas)`) in **Settings → Tampilan** (`showClock` in `Store`).
-- `tools/build-bundle.py` helper script to rebuild `js/bundle.js` from modular source files.
-
-### Fixed & UI Polish
-
-- Remove overlapping white play triangle (`.brand-mark::after`) on top of the sidebar `TV` brand mark.
-- Convert **Tema warna** cards in Settings to clean centered **text-only** buttons (removed `.theme-dot` dark swatch box).
-- Restore invisible sidebar clock text (`.clock-time`) caused by `-webkit-background-clip: text; color: transparent;` and ensure `.sidebar-foot` (clock, date, connection status, channel count, version) is crisp and visible below **Kelola channel**.
-- Enlarge sidebar navigation icons (`.nav-ico` `34px → 44px`, SVG `19/17px → 26/24px`).
-- Shrink top-right player wall clock (`.player-clock` `1.5rem → 1.05rem`).
-- Merge `#player-info` and `#player-controls` into one compact unified bottom dock and restore visible accent color on `#pi-progress-bar`.
-
-### Changed
-
-- Bump widget manifest version in `config.xml` from `2.3.2` to `2.3.3`.
+- Fixed the overlapping play symbol on the **TV** logo in the sidebar.
+- The **Tema warna** picker now uses clean text buttons instead of small color boxes.
+- The clock, date, connection status, channel count and version under **Kelola channel** are visible again.
+- Sidebar menu icons are larger and easier to see from across the room.
+- The clock in the top-right corner while watching TV is smaller, and can be turned off in Settings.
+- The player info and controls are now combined into one tidy bar at the bottom of the screen.
 
 ## [2.3.2] - 2026-12-29
 
