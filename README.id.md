@@ -50,7 +50,10 @@ oleh [ar_sep](https://github.com/arifstia) · GPL-3.0 · © 2026
 
 ## 🆕 Apa yang baru di 2.3.x
 
-- **2.3.2** - optimasi playlist, EPG dan rendering channel; tombol EXIT langsung menutup aplikasi; teardown AVPlay tanpa stop ganda; Live TV memakai fast-start buffer, sementara Movies dan Series tetap mengikuti pengaturan buffer.
+- **2.3.5** - konfigurasi pemutar TV (AVPlay) disamakan dengan perilaku v2.2 yang lebih ringan dan stabil untuk nonton Live TV lama (kualitas awal default **Otomatis** tanpa memaksa `STARTBITRATE`, tanpa memaksa timeout buffering, ukuran area video tetap `1920x1080`, urutan setup lebih rapi), serta pembersihan file arsip lama di repo.
+- **2.3.4** - Live TV mengikuti pilihan Profil Buffer di Pengaturan (default **Normal** = buffer bawaan TV; profil **Cepat** lebih aman `4/10 dtk`), reconnect otomatis lebih senyap (maks. 5 kali, counter reset setelah 30 dtk stabil), dan kontras tombol fokus diperjelas.
+- **2.3.3** - mode ringan (efek CSS berat dimatikan, grid *sliding-window* 72 kartu, EPG 24 jam, single `js/bundle.js`), Login via QR Ponsel, dock pemutar ringkas dengan tombol **Grup** (tanpa *auto-play*), dan toggle jam layar kanan atas.
+- **2.3.2** - optimasi playlist, EPG, dan rendering channel; tombol **EXIT** langsung menutup aplikasi; teardown AVPlay tanpa stop ganda; opsi fast-start buffer untuk Live TV sementara Movies dan Series tetap mengikuti pengaturan buffer.
 - **2.3.1** - perbaikan filter kategori/group (chip group, pencocokan group, channel tersembunyi).
 - **2.3.0** - channel terakhir ditonton di daftar zap dan preview acara di EPG.
 - **2.2.9** - perbaikan fokus sidebar/baris, bagian EPG & Data di Pengaturan, preset UI modern flat, scrollbar disembunyikan, konfirmasi tombol EXIT, dan parser XMLTV lebih cepat.
@@ -65,7 +68,7 @@ oleh [ar_sep](https://github.com/arifstia) · GPL-3.0 · © 2026
 - **URL tetap privat** - URL playlist dan EPG disembunyikan di daftar, pesan error disamarkan, dan opsi **Ganti URL** membuka kolom kosong.
 - **Navigasi lebih ringan** - fokus remote memakai cache daftar dan indeks grid, jadi perpindahan channel tetap cepat walau playlist berisi ribuan channel.
 
-## ⚡ Catatan performa (2.3.2)
+## ⚡ Catatan performa
 
 - Refresh playlist memakai maksimal dua download bersamaan agar TV lama tidak dibebani berlebihan.
 - Guide EPG dan daftar channel dirender bertahap untuk mengurangi pekerjaan DOM besar dalam satu waktu.

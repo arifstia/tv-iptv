@@ -50,7 +50,10 @@ by [ar_sep](https://github.com/arifstia) · GPL-3.0 · © 2026
 
 ## 🆕 What's new in 2.3.x
 
-- **2.3.2** - optimasi playlist, EPG dan rendering channel; tombol EXIT langsung menutup aplikasi; teardown AVPlay tanpa stop ganda; Live TV memakai fast-start buffer, sementara Movies dan Series tetap mengikuti pengaturan buffer.
+- **2.3.5** - aligned the TV player setup with the lighter, proven v2.2 behavior for smooth long-session Live TV playback (default **Auto** starting quality without forcing `STARTBITRATE`, no forced buffering timeout, fixed `1920x1080` video area, and cleaner setup order). Removed unused archived docs from the repo.
+- **2.3.4** - Live TV now follows your chosen Buffer Profile in Settings (default **Normal** = TV built-in buffer; safer `4s / 10s` **Fast** profile), quieter auto-reconnect (up to 5 retries, resets after 30s steady playback), and improved focused button contrast.
+- **2.3.3** - lite mode (heavy CSS effects disabled, 72-card sliding-window grid, 24h EPG window, single `js/bundle.js`), QR Phone Login, compact unified player dock with **Groups** switcher (no auto-play), and top-right player clock toggle.
+- **2.3.2** - faster playlist, EPG, and channel rendering; remote **EXIT** closes the app right away; cleaner AVPlay stop handling; initial fast-start buffer option for Live TV while Movies and Series follow your buffer setting.
 - **2.3.1** - category/group filtering fixes (group chips, exact group match, hidden channels).
 - **2.3.0** - recently watched channels in the zap list and a programme preview in the EPG guide.
 - **2.2.9** - sidebar/row focus fix, EPG & Data sections in Settings, modern flat UI preset, hidden scrollbars, EXIT key confirmation and a faster XMLTV parser.
@@ -196,7 +199,7 @@ TV-IPTV/
 └── release/            # ready-to-install .wgt files
 ```
 
-## ⚡ Performance notes (2.3.2)
+## ⚡ Performance notes
 
 - Playlist refresh uses at most two concurrent downloads to avoid overwhelming older TVs.
 - The EPG guide and channel lists are rendered in batches to reduce large synchronous DOM updates.
