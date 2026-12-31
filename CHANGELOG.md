@@ -2,6 +2,13 @@
 
 All notable updates to TV IPTV are listed here in plain language.
 
+## [2.3.5] - 2026-12-31
+
+### Fixed
+- **Long-session Live TV stability**: Aligned the TV video player setup with the lighter, proven v2.2 behavior to stop recurring loading and reconnect loops (`1/5`) during long viewing sessions.
+- **Let the TV handle quality and timeouts naturally**: Default starting quality is back to **Auto** without forcing `STARTBITRATE`, and custom buffering timeouts are no longer forced on the TV player.
+- **Fixed Full HD video display sizing**: Video playback now uses the standard `1920x1080` screen area consistently and applies player settings in a cleaner order before playback starts.
+
 ## [2.3.4] - 2026-12-31
 
 ### Fixed

@@ -12,7 +12,7 @@ const Store = (() => {
     retryCount: 2,
     bufferMs: 4000,
     bufferProfile: 'normal',    // fast | normal | stable
-    startQuality: 'lowest',    // lowest | average | highest (stream adaptif)
+    startQuality: 'average',    // lowest | average | highest (stream adaptif)
     audioLang: '',              // '' = otomatis
     subLang: 'off',             // off | kode bahasa
     subSize: 'md',              // sm | md | lg

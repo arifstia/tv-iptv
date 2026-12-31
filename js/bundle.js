@@ -406,7 +406,7 @@ const Store = (() => {
     retryCount: 2,
     bufferMs: 4000,
     bufferProfile: 'normal',    // fast | normal | stable
-    startQuality: 'lowest',    // lowest | average | highest (stream adaptif)
+    startQuality: 'average',    // lowest | average | highest (stream adaptif)
     audioLang: '',              // '' = otomatis
     subLang: 'off',             // off | kode bahasa
     subSize: 'md',              // sm | md | lg
@@ -3713,9 +3713,9 @@ const Player = (() => {
   let infoTimer = null;
   let audioInitDone = false;
   const BUFFER_PROFILES = {
-    fast:   { label: 'Cepat',  note: 'Mulai cepat (4 dtk), buffer lanjut aman (10 dtk)', play: 4,  resume: 10, timeout: 25, prepareMs: 20000 },
-    normal: { label: 'Normal', note: 'Bawaan TV, paling stabil untuk nonton lama',       play: 0,  resume: 0,  timeout: 30, prepareMs: 25000 },
-    stable: { label: 'Stabil', note: 'Buffer besar; lebih lama mulai tapi minim tersendat', play: 12, resume: 18, timeout: 40, prepareMs: 40000 },
+    fast:   { label: 'Cepat',  note: 'Mulai cepat (4 dtk), buffer lanjut aman (10 dtk)', play: 4,  resume: 10, prepareMs: 20000 },
+    normal: { label: 'Normal', note: 'Bawaan TV, paling stabil untuk nonton lama',       play: 0,  resume: 0,  prepareMs: 25000 },
+    stable: { label: 'Stabil', note: 'Buffer besar; lebih lama mulai tapi minim tersendat', play: 12, resume: 18, prepareMs: 40000 },
   };
   const QUALITIES = {
     lowest:  { label: 'Terendah',  value: 'LOWEST',  note: 'Mulai cepat lalu naik sendiri; hemat kuota' },
@@ -3769,21 +3769,27 @@ const Player = (() => {
         catch (e) { console.warn('[Player] pengaturan ditolak TV:', label, e && e.message); }
       };
       if (userAgent) attempt('USER_AGENT', () => av.setStreamingProperty('USER_AGENT', userAgent));
-      attempt(`STARTBITRATE=${quality}`, () => av.setStreamingProperty('ADAPTIVE_INFO', `STARTBITRATE=${quality}`));
+      if (quality && quality !== 'AVERAGE') {
+        attempt(`STARTBITRATE=${quality}`, () => av.setStreamingProperty('ADAPTIVE_INFO', `STARTBITRATE=${quality}`));
+      }
       if (profile.play) {
         attempt(`buffer ${profile.play}/${profile.resume}s`, () => {
           av.setBufferingParam('PLAYER_BUFFER_FOR_PLAY', 'PLAYER_BUFFER_SIZE_IN_SECOND', profile.play);
           av.setBufferingParam('PLAYER_BUFFER_FOR_RESUME', 'PLAYER_BUFFER_SIZE_IN_SECOND', profile.resume);
         });
       }
-      attempt(`timeout ${profile.timeout}s`, () => av.setTimeoutForBuffering(profile.timeout));
       return applied;
     }
     return {
       name: 'AVPlay',
       open(url, opts = {}) {
         av.open(url);
-        av.setDisplayRect(0, 0, window.innerWidth, window.innerHeight);
+        av.setDisplayRect(0, 0, 1920, 1080);
+        lastTuning = tune({
+          userAgent: opts.userAgent || '',
+          profile: opts.profile || BUFFER_PROFILES.normal,
+          quality: opts.quality || 'AVERAGE',
+        });
         av.setListener({
           onbufferingstart: () => listener.onbuffering && listener.onbuffering(true),
           onbufferingprogress: pct => listener.onprogress && listener.onprogress(pct),
@@ -3793,11 +3799,6 @@ const Player = (() => {
           onerror: (code, msg) => listener.onerror && listener.onerror(code, msg),
           onevent: (type, data) => listener.onevent && listener.onevent(type, data),
           onsubtitlechange: (duration, text) => listener.onsubtitle && listener.onsubtitle(duration, text),
-        });
-        lastTuning = tune({
-          userAgent: opts.userAgent || '',
-          profile: opts.profile || BUFFER_PROFILES.normal,
-          quality: opts.quality || 'AVERAGE',
         });
       },
       prepare: (timeoutMs = 22000) => new Promise((resolve, reject) => {
