@@ -187,8 +187,6 @@ TV-IPTV/
 ├── README.md           # dokumentasi Inggris
 ├── README.id.md        # dokumentasi Indonesia
 ├── CHANGELOG.md        # riwayat rilis
-├── WORKPLAN.md         # work plan Inggris
-├── WORKPLAN.id.md      # work plan Indonesia
 ├── assets/             # sumber ikon SVG
 ├── css/
 │   └── app.css
@@ -224,22 +222,13 @@ wajib tetap disertakan.
 Lisensi ini hanya berlaku untuk kode aplikasi. Stream, playlist, logo, dan data
 acara IPTV tetap milik penyedianya masing-masing — pakai sumber yang sah/berizin.
 
-## Pembaruan v2.3.3 (Mode Ringan & QR Ponsel)
+## Pembaruan Terbaru (v2.3.5)
 
-- **Optimasi Performa:** efek CSS berat dimatikan global, grid memakai *sliding-window* maks. **72 kartu DOM**, `MutationObserver` global dilepas, jendela EPG default dipersempit ke **24 jam** (`40.000` programme), dan navigasi `focus.js` memakai *fast-path* indeks.
-- **Single Bundle:** semua 32 modul JS digabung menjadi `js/bundle.js` untuk mempercepat *startup*. Untuk membangun ulang setelah mengedit file di `js/core`, `js/data`, atau `js/views`, jalankan:
+- **Live TV Stabil untuk Nonton Lama (v2.3.5):** Konfigurasi AVPlay disamakan dengan perilaku v2.2 yang terbukti mulus — default kualitas awal **Otomatis** tanpa memaksa `STARTBITRATE`, tanpa memaksa timeout buffering, ukuran area video tetap `1920x1080`, dan pengaturan diterapkan rapi sebelum listener dipasang.
+- **Buffer & Auto-Reconnect (v2.3.4–v2.3.5):** Live TV mengikuti pilihan **Profil Buffer** di Pengaturan (default **Normal** = buffer bawaan TV; **Cepat** memakai angka aman `4/10 detik`). Reconnect otomatis berjalan senyap (maks. 5 kali) dan counter baru di-reset setelah 30 detik pemutaran stabil.
+- **Mode Ringan & Single Bundle (v2.3.3):** Efek CSS berat dimatikan global, grid memakai *sliding-window* maks. **72 kartu DOM**, `MutationObserver` global dilepas, EPG default **24 jam / 40.000 programme**, navigasi `focus.js` memakai *fast-path* indeks, dan semua 32 modul JS digabung ke `js/bundle.js`:
   ```bash
   python3 tools/build-bundle.py
   ```
-- **Login via QR Ponsel:** buka menu **Playlist → QR Ponsel** (atau **+ Tambah → Login / Kirim via QR Ponsel**) untuk mengirim akun Xtream, URL M3U, EPG XMLTV, dan setelan pemutar langsung dari HP.
-
-## Pembaruan v2.3.3 (Mode Ringan, Fast-Zapping & QR Ponsel)
-
-- **Optimasi Performa:** efek CSS berat dimatikan global, grid memakai *sliding-window* maks. **72 kartu DOM**, `MutationObserver` global dilepas, EPG default **24 jam / 40.000 programme**, dan navigasi `focus.js` memakai *fast-path* indeks mulai 8 kartu.
-- **Fast-Zapping Live TV:** buffer mulai/lanjut **`2/2 detik`**, default `startQuality: 'lowest'`, tugas non-kritis ditunda `800 ms` setelah video mulai.
-- **Single Bundle:** semua 32 modul JS digabung menjadi `js/bundle.js`. Untuk membangun ulang setelah mengedit source:
-  ```bash
-  python3 tools/build-bundle.py
-  ```
-- **Login via QR Ponsel:** buka **Playlist → QR Ponsel** (atau **+ Tambah → Login / Kirim via QR Ponsel**) untuk mengirim akun Xtream, URL M3U, EPG XMLTV, dan setelan dari HP.
-- **Kontrol Pemutar Terpadu:** info saluran dan kontrol digabung menjadi 1 kotak ringkas, dilengkapi badge grup (`#pi-group`), tombol **`Grup`** (ganti kategori tanpa *auto-play*), serta toggle **`Jam layar (kanan atas)`** di Pengaturan.
+- **Login via QR Ponsel:** Buka **Playlist → QR Ponsel** (atau **+ Tambah → Login / Kirim via QR Ponsel**) untuk mengirim akun Xtream, URL M3U, EPG XMLTV, dan setelan langsung dari HP.
+- **Kontrol Pemutar Ringkas:** Info saluran dan tombol kontrol digabung dalam 1 dock bawah, dilengkapi badge grup, tombol **Grup** (ganti kategori tanpa *auto-play*), pilihan tema berbasis teks bersih, dan toggle **Jam layar (kanan atas)** di Pengaturan.

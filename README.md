@@ -179,8 +179,6 @@ TV-IPTV/
 ├── README.id.md        # Indonesian docs
 ├── CHANGELOG.md        # Release history (Keep a Changelog)
 ├── OPTIMIZATION_NOTES.md # Performance changes and verification limits
-├── WORKPLAN.md         # English work plan
-├── WORKPLAN.id.md      # Indonesian work plan
 ├── assets/             # SVG icon source
 ├── css/
 │   └── app.css
@@ -225,22 +223,13 @@ The license covers the application code only. IPTV streams, playlists, logos and
 programme data belong to their respective providers - use only sources you are
 allowed to access.
 
-## v2.3.3 Highlights (Lite Performance & QR Phone Login)
+## Latest Highlights (v2.3.5)
 
-- **Performance:** heavy CSS effects (`box-shadow`, `filter`, `transition`, infinite animations) disabled globally, bounded **72-card sliding-window** grid rendering, global `MutationObserver` removed in favor of explicit `LazyLogos.scan(host)`, XMLTV EPG window trimmed to **24h / 40,000 programmes**, and `focus.js` index navigation enabled for grids with ≥ 8 items.
-- **Single JS Bundle:** all 32 modular JS files are bundled into `js/bundle.js` for faster Tizen startup. Rebuild anytime after editing source modules:
+- **Stable Long-Session Live TV (v2.3.5):** AVPlay setup now mirrors the lighter, proven v2.2 behavior — default **Auto** starting quality without forcing `STARTBITRATE`, no forced buffering timeout, fixed `1920x1080` display sizing, and settings applied cleanly before listeners.
+- **Buffer & Auto-Reconnect (v2.3.4–v2.3.5):** Live TV respects your chosen **Buffer Profile** in Settings (default **Normal** = TV built-in buffer; **Fast** uses a safe `4s / 10s` profile). Automatic reconnect stays quiet (up to 5 retries) and resets the retry counter after 30 seconds of steady playback.
+- **Lite Performance & Single Bundle (v2.3.3):** Heavy CSS effects disabled globally, bounded **72-card sliding-window** grid rendering, explicit logo loading (`LazyLogos.scan`), **24h / 40,000-programme** EPG window, index-based grid navigation, and all 32 JS modules bundled into `js/bundle.js`:
   ```bash
   python3 tools/build-bundle.py
   ```
-- **QR Phone Login:** open **Playlists → QR Ponsel** (or **+ Tambah → Login / Kirim via QR Ponsel**) to send Xtream credentials, M3U URLs, XMLTV EPG URLs, and player preferences from your phone.
-
-## v2.3.3 Highlights (Lite Performance, Fast-Zapping & QR Phone Login)
-
-- **Performance:** heavy CSS effects (`box-shadow`, `filter`, `transition`, infinite animations) disabled globally, bounded **72-card sliding-window** grid rendering, global `MutationObserver` removed in favor of explicit `LazyLogos.scan(host)`, XMLTV EPG window trimmed to **24h / 40,000 programmes**, and `focus.js` index navigation enabled for grids with ≥ 8 items.
-- **Fast-Zapping Live TV:** **`2s / 2s`** buffer profile for Live TV, default `startQuality: 'lowest'`, non-critical post-play tasks deferred by `800 ms`, and volume applied once per session.
-- **Single JS Bundle:** all 32 modular JS files are bundled into `js/bundle.js`. Rebuild anytime after editing source modules:
-  ```bash
-  python3 tools/build-bundle.py
-  ```
-- **QR Phone Login:** open **Playlists → QR Ponsel** (or **+ Tambah → Login / Kirim via QR Ponsel**) to send Xtream credentials, M3U URLs, XMLTV EPG URLs, and player preferences from your phone.
-- **Unified Compact Player Dock:** merged `#player-info` and `#player-controls`, added channel group badge (`#pi-group`), in-player **`Grup`** switcher (without auto-play), text-only theme picker, and player wall-clock toggle in Settings.
+- **QR Phone Login:** Open **Playlists → QR Phone** (or **+ Add → Login / Send via QR Phone**) to send Xtream credentials, M3U URLs, XMLTV EPG URLs, and player preferences from your phone.
+- **Compact Player Dock:** Unified bottom bar with channel group badge, in-player **Groups** switcher (switches groups without auto-playing a new channel), text-only theme picker, and top-right player clock toggle in Settings.
